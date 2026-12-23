@@ -1,0 +1,6 @@
+run,vs,shared,both_correct,only_run,only_ref,both_wrong,delta_pt,mcnemar_p
+sft,base,500,193,39,120,148,-16.2,8.659e-11
+e2b,base,500,200,42,113,145,-14.2,1.048e-08
+a2,base,500,189,41,124,146,-16.6,6.801e-11
+dpo26,base,500,192,38,121,149,-16.6,2.748e-11
+e2b,a2,500,206,36,24,234,2.4,0.155

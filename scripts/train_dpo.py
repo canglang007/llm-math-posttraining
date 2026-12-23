@@ -5,7 +5,9 @@
 
 关键设计：
 - 起点是 SFT adapter（config.model.base_adapter），不是 Base —— 否则等于把 SFT 白做一遍；
-- ref_model 传 None，让 TRL 直接复用「关掉 adapter」的同一份模型，12GB 卡上省一份权重；
+- 默认采用 PEFT 双 adapter 参考模式（ref_adapter_mode="sft"）：同一 4bit 底座上挂载可训练的
+  ``policy`` 与冻结的 ``sft_ref``，传 ``ref_model=None`` + ``model_adapter_name/ref_adapter_name``，
+  既省掉一份 4B 底座显存，又避免单 adapter 关掉 LoRA 后参考模型退回 Base；
 - 用 messages 格式喂数据，模板沿用 QWEN_CHATML_TEMPLATE，与 SFT / 评测三处一致。
 """
 from __future__ import annotations
@@ -19,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from math_posttrain.config import load_config  # noqa: E402
 from math_posttrain.data import read_jsonl  # noqa: E402
+from math_posttrain.training import build_dpo_adapter_kwargs  # noqa: E402
 
 
 def to_preference_dataset(rows: list[dict]) -> list[dict]:
@@ -56,9 +59,12 @@ def main() -> None:
         raise SystemExit("preference file is empty")
 
     adapter = config["model"].get("base_adapter")
+    ref_adapter_mode = str(training.get("ref_adapter_mode", "sft"))
+    adapter_kwargs = build_dpo_adapter_kwargs(ref_adapter_mode)
     plan = {
         "model": config["model"]["path"],
         "base_adapter": adapter,
+        "ref_adapter_mode": ref_adapter_mode,
         "preference_file": str(preference_file),
         "pairs": len(rows),
         "beta": training.get("beta", 0.1),
@@ -77,7 +83,9 @@ def main() -> None:
 
     from math_posttrain.training import load_model_and_tokenizer
 
-    model, tokenizer = load_model_and_tokenizer(config)
+    model, tokenizer = load_model_and_tokenizer(
+        config, ref_adapter_name=adapter_kwargs.get("ref_adapter_name")
+    )
     # TRL 0.29 的 DPOTrainer 需要 datasets.Dataset，不接受 list。
     from datasets import Dataset as HFDataset
 
@@ -104,6 +112,7 @@ def main() -> None:
         max_length=int(config["model"]["max_seq_len"]),
         # TRL 0.29 已移除 max_prompt_length，prompt 截断由 max_length 统一管理。
         report_to=[],
+        **adapter_kwargs,
     )
     trainer = DPOTrainer(
         model=model,

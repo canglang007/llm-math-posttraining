@@ -1,0 +1,12 @@
+stage,key,label,status,questions,correct,accuracy,extract_fail,avg_chars,train_data,path
+E0,base,Qwen3-4B-Base,OK,1319,1003,0.7604,175,564.3,—,experiments/eval/vllm-test/base.jsonl
+E1,sft,"SFT (Base+LoRA, 400 步)",OK,1319,1070,0.8112,3,274.4,官方 CoT 6973 条,experiments/eval/vllm-test/sft.jsonl
+E2a,e2a,"RFT (起点 SFT, 114 题)",OK,1319,1067,0.8089,1,271.4,自采正确解 412 条（114 题）,experiments/eval/vllm-test/e2a-rft.jsonl
+E2b,e2b,"RFT (起点 SFT, 286 题, 验证)",OK,1319,1071,0.812,0,249.6,自采正确解 286 条（每题 1 条）,experiments/eval/vllm-test/e2b-rft300q.jsonl
+E2c,e2c,"RFT (起点 Base, 287 题)",OK,1319,1065,0.8074,53,465.2,Base 自采正确解 287 条,experiments/eval/vllm-test/e2c-rftbase.jsonl
+A2,a2,"RFT (起点 SFT, 286 题, 不验证)",OK,1319,1048,0.7945,0,243.3,同批候选不过滤 286 条（含 12.9% 错解）,experiments/eval/vllm-test/a2-nofilter.jsonl
+E3a,e3a,"DPO (起点 RFT, 链式)",OK,1319,1057,0.8014,1,275.7,26 对偏好数据,experiments/eval/vllm-test/e3a-dpo-from-rft.jsonl
+E3b,e3b,"DPO (起点 SFT, 26 对)",OK,1319,1082,0.8203,2,276.9,26 对偏好数据,experiments/eval/vllm-test/e3b-dpo-from-sft.jsonl
+E3c,e3c,"DPO (起点 SFT, 79 对)",OK,1319,1080,0.8188,3,275.6,79 对偏好数据,experiments/eval/vllm-test/e3c-dpo-79pairs.jsonl
+E4,e4,GRPO (全量 120 题),OK,1319,1067,0.8089,2,270.7,在线采样 + 规则奖励（120 题）,experiments/eval/vllm-test/e4-grpo.jsonl
+E4b,e4b,GRPO (仅 26 道难题),OK,1319,1070,0.8112,1,273.7,难度筛选 26 题 + 在线采样,experiments/eval/vllm-test/e4b-grpo-hard26.jsonl

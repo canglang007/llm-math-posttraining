@@ -1,0 +1,429 @@
+{
+  "total": 500,
+  "by_level": {
+    "Level 1": {
+      "total": 45,
+      "models": {
+        "base": {
+          "correct": 36,
+          "accuracy": 0.8,
+          "avg_chars": 623.1
+        },
+        "sft": {
+          "correct": 33,
+          "accuracy": 0.7333,
+          "avg_chars": 272.2
+        },
+        "e2b": {
+          "correct": 34,
+          "accuracy": 0.7556,
+          "avg_chars": 284.5
+        },
+        "a2": {
+          "correct": 36,
+          "accuracy": 0.8,
+          "avg_chars": 276.4
+        },
+        "dpo26": {
+          "correct": 34,
+          "accuracy": 0.7556,
+          "avg_chars": 216.5
+        }
+      }
+    },
+    "Level 2": {
+      "total": 89,
+      "models": {
+        "base": {
+          "correct": 71,
+          "accuracy": 0.7978,
+          "avg_chars": 872.1
+        },
+        "sft": {
+          "correct": 50,
+          "accuracy": 0.5618,
+          "avg_chars": 395.3
+        },
+        "e2b": {
+          "correct": 59,
+          "accuracy": 0.6629,
+          "avg_chars": 387.9
+        },
+        "a2": {
+          "correct": 50,
+          "accuracy": 0.5618,
+          "avg_chars": 306.4
+        },
+        "dpo26": {
+          "correct": 49,
+          "accuracy": 0.5506,
+          "avg_chars": 455.6
+        }
+      }
+    },
+    "Level 3": {
+      "total": 113,
+      "models": {
+        "base": {
+          "correct": 80,
+          "accuracy": 0.708,
+          "avg_chars": 1138.2
+        },
+        "sft": {
+          "correct": 60,
+          "accuracy": 0.531,
+          "avg_chars": 417.5
+        },
+        "e2b": {
+          "correct": 59,
+          "accuracy": 0.5221,
+          "avg_chars": 387.5
+        },
+        "a2": {
+          "correct": 58,
+          "accuracy": 0.5133,
+          "avg_chars": 376.5
+        },
+        "dpo26": {
+          "correct": 54,
+          "accuracy": 0.4779,
+          "avg_chars": 512.7
+        }
+      }
+    },
+    "Level 4": {
+      "total": 120,
+      "models": {
+        "base": {
+          "correct": 69,
+          "accuracy": 0.575,
+          "avg_chars": 1382.5
+        },
+        "sft": {
+          "correct": 54,
+          "accuracy": 0.45,
+          "avg_chars": 606.8
+        },
+        "e2b": {
+          "correct": 52,
+          "accuracy": 0.4333,
+          "avg_chars": 487.7
+        },
+        "a2": {
+          "correct": 53,
+          "accuracy": 0.4417,
+          "avg_chars": 527.5
+        },
+        "dpo26": {
+          "correct": 55,
+          "accuracy": 0.4583,
+          "avg_chars": 593.0
+        }
+      }
+    },
+    "Level 5": {
+      "total": 133,
+      "models": {
+        "base": {
+          "correct": 57,
+          "accuracy": 0.4286,
+          "avg_chars": 1547.9
+        },
+        "sft": {
+          "correct": 35,
+          "accuracy": 0.2632,
+          "avg_chars": 687.7
+        },
+        "e2b": {
+          "correct": 38,
+          "accuracy": 0.2857,
+          "avg_chars": 686.0
+        },
+        "a2": {
+          "correct": 33,
+          "accuracy": 0.2481,
+          "avg_chars": 614.0
+        },
+        "dpo26": {
+          "correct": 38,
+          "accuracy": 0.2857,
+          "avg_chars": 717.0
+        }
+      }
+    }
+  },
+  "by_category": {
+    "algebra": {
+      "total": 119,
+      "models": {
+        "base": {
+          "correct": 95,
+          "accuracy": 0.7983,
+          "avg_chars": 930.7
+        },
+        "sft": {
+          "correct": 82,
+          "accuracy": 0.6891,
+          "avg_chars": 346.4
+        },
+        "e2b": {
+          "correct": 82,
+          "accuracy": 0.6891,
+          "avg_chars": 303.6
+        },
+        "a2": {
+          "correct": 79,
+          "accuracy": 0.6639,
+          "avg_chars": 301.4
+        },
+        "dpo26": {
+          "correct": 80,
+          "accuracy": 0.6723,
+          "avg_chars": 346.9
+        }
+      }
+    },
+    "counting_and_probability": {
+      "total": 47,
+      "models": {
+        "base": {
+          "correct": 23,
+          "accuracy": 0.4894,
+          "avg_chars": 1480.9
+        },
+        "sft": {
+          "correct": 17,
+          "accuracy": 0.3617,
+          "avg_chars": 517.5
+        },
+        "e2b": {
+          "correct": 19,
+          "accuracy": 0.4043,
+          "avg_chars": 500.6
+        },
+        "a2": {
+          "correct": 14,
+          "accuracy": 0.2979,
+          "avg_chars": 415.5
+        },
+        "dpo26": {
+          "correct": 16,
+          "accuracy": 0.3404,
+          "avg_chars": 632.4
+        }
+      }
+    },
+    "geometry": {
+      "total": 47,
+      "models": {
+        "base": {
+          "correct": 25,
+          "accuracy": 0.5319,
+          "avg_chars": 1223.3
+        },
+        "sft": {
+          "correct": 17,
+          "accuracy": 0.3617,
+          "avg_chars": 539.6
+        },
+        "e2b": {
+          "correct": 21,
+          "accuracy": 0.4468,
+          "avg_chars": 447.0
+        },
+        "a2": {
+          "correct": 20,
+          "accuracy": 0.4255,
+          "avg_chars": 492.5
+        },
+        "dpo26": {
+          "correct": 17,
+          "accuracy": 0.3617,
+          "avg_chars": 554.9
+        }
+      }
+    },
+    "intermediate_algebra": {
+      "total": 91,
+      "models": {
+        "base": {
+          "correct": 44,
+          "accuracy": 0.4835,
+          "avg_chars": 1536.5
+        },
+        "sft": {
+          "correct": 32,
+          "accuracy": 0.3516,
+          "avg_chars": 706.0
+        },
+        "e2b": {
+          "correct": 31,
+          "accuracy": 0.3407,
+          "avg_chars": 705.1
+        },
+        "a2": {
+          "correct": 27,
+          "accuracy": 0.2967,
+          "avg_chars": 612.2
+        },
+        "dpo26": {
+          "correct": 32,
+          "accuracy": 0.3516,
+          "avg_chars": 695.9
+        }
+      }
+    },
+    "number_theory": {
+      "total": 53,
+      "models": {
+        "base": {
+          "correct": 35,
+          "accuracy": 0.6604,
+          "avg_chars": 1142.8
+        },
+        "sft": {
+          "correct": 18,
+          "accuracy": 0.3396,
+          "avg_chars": 555.8
+        },
+        "e2b": {
+          "correct": 19,
+          "accuracy": 0.3585,
+          "avg_chars": 570.5
+        },
+        "a2": {
+          "correct": 19,
+          "accuracy": 0.3585,
+          "avg_chars": 392.9
+        },
+        "dpo26": {
+          "correct": 20,
+          "accuracy": 0.3774,
+          "avg_chars": 545.0
+        }
+      }
+    },
+    "prealgebra": {
+      "total": 87,
+      "models": {
+        "base": {
+          "correct": 62,
+          "accuracy": 0.7126,
+          "avg_chars": 889.4
+        },
+        "sft": {
+          "correct": 45,
+          "accuracy": 0.5172,
+          "avg_chars": 406.9
+        },
+        "e2b": {
+          "correct": 52,
+          "accuracy": 0.5977,
+          "avg_chars": 282.4
+        },
+        "a2": {
+          "correct": 50,
+          "accuracy": 0.5747,
+          "avg_chars": 362.0
+        },
+        "dpo26": {
+          "correct": 43,
+          "accuracy": 0.4943,
+          "avg_chars": 480.9
+        }
+      }
+    },
+    "precalculus": {
+      "total": 56,
+      "models": {
+        "base": {
+          "correct": 29,
+          "accuracy": 0.5179,
+          "avg_chars": 1614.8
+        },
+        "sft": {
+          "correct": 21,
+          "accuracy": 0.375,
+          "avg_chars": 694.2
+        },
+        "e2b": {
+          "correct": 18,
+          "accuracy": 0.3214,
+          "avg_chars": 736.6
+        },
+        "a2": {
+          "correct": 21,
+          "accuracy": 0.375,
+          "avg_chars": 725.8
+        },
+        "dpo26": {
+          "correct": 22,
+          "accuracy": 0.3929,
+          "avg_chars": 779.0
+        }
+      }
+    }
+  },
+  "base_only_sft_wrong": {
+    "count": 120,
+    "median_sft_to_base_len_ratio": 0.325,
+    "sft_has_boxed_count": 83,
+    "examples": [
+      {
+        "id": "math-counting_and_probability-test-289",
+        "category": "counting_and_probability",
+        "level": "Level 5",
+        "reference": "\\frac{59}{125}",
+        "base_len": 2240,
+        "sft_len": 354,
+        "base_ans": "\\frac{59}{125}",
+        "sft_ans": "\\frac{54}{125}",
+        "sft_excerpt": "For $ab+c$ to be even, either $ab$ is even and $c$ is even, or $ab$ is odd and $c$ is odd. There are $5^3=125$ possible outcomes. There are $3^3=27$ outcomes where $ab$ is odd and $c$ is odd. There are $3^3=27$ outcomes where $ab$ is even and $c$ is even. Thus, the probability is $\\frac{27+27}{125}=\\boxed{\\frac{54}{125}}$. The answer is: \\frac{54}{125}"
+      },
+      {
+        "id": "math-number_theory-test-150",
+        "category": "number_theory",
+        "level": "Level 5",
+        "reference": "222",
+        "base_len": 1244,
+        "sft_len": 257,
+        "base_ans": "222",
+        "sft_ans": "1148",
+        "sft_excerpt": "We want to find $n$ such that $31n\\equiv 3\\pmod{2293}$. Multiplying both sides by $37$, we get $1147n\\equiv 1147\\cdot 3\\pmod{2293}$. Since $1147\\equiv 1\\pmod{2293}$, we have $n\\equiv 1147\\cdot 3\\equiv 3441\\equiv \\boxed{1148}\\pmod{2293}$. The answer is: 1148"
+      },
+      {
+        "id": "math-geometry-test-415",
+        "category": "geometry",
+        "level": "Level 5",
+        "reference": "5",
+        "base_len": 2362,
+        "sft_len": 518,
+        "base_ans": "5",
+        "sft_ans": "4",
+        "sft_excerpt": "The sine function is negative in the third and fourth quadrants. In the third quadrant, the reference angle is $180^\\circ - \\sin^{-1} 0.31 \\approx 180^\\circ - 18.2^\\circ = 161.8^\\circ$. In the fourth quadrant, the reference angle is $360^\\circ - \\sin^{-1} 0.31 \\approx 360^\\circ - 18.2^\\circ = 341.8^\\circ$. So, the solutions in the interval $0^\\circ \\le x < 9"
+      },
+      {
+        "id": "math-number_theory-test-57",
+        "category": "number_theory",
+        "level": "Level 5",
+        "reference": "7",
+        "base_len": 1814,
+        "sft_len": 485,
+        "base_ans": "7",
+        "sft_ans": "2",
+        "sft_excerpt": "In base $b,$ the equation $44_b \\times 55_b = 3506_b$ is equivalent to the equation $4b + 4 \\times 5b + 5 = 3b^3 + 5b^2 + 0b + 6.$ Simplifying both sides, we get $29b = 3b^3 + 5b^2 + 6.$ Rearranging, we have $3b^3 + 5b^2 - 29b + 6 = 0.$ By the Rational Root Theorem, the possible rational roots of this polynomial are $\\pm 1, \\pm 2, \\pm 3, \\pm 6.$ Testing thes"
+      },
+      {
+        "id": "math-algebra-test-791",
+        "category": "algebra",
+        "level": "Level 5",
+        "reference": "-102",
+        "base_len": 1860,
+        "sft_len": 503,
+        "base_ans": "-102",
+        "sft_ans": "-80",
+        "sft_excerpt": "The function can be expressed as a quotient of two linear functions if and only if the denominator $x^2 + 7x - 44$ has a root in common with the numerator $x^2 + 5x + \\alpha$.  The roots of the denominator are $x = 4$ and $x = -11$, so the numerator must have one of these as a root.  If $x = 4$ is a root, then $4^2 + 5(4) + \\alpha = 0$, so $\\alpha = -36$.  I"
+      }
+    ]
+  }
+}

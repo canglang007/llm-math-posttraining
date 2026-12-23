@@ -344,3 +344,9 @@
   已改为自动挑一个同时具备 torch/transformers/peft 的解释器，并在全都不具备时逐个报告缺什么。
 - 结论：本地版**可以用于演示**（能出正确答案、能并排对比），但速度是服务器版的 6~10 倍慢，
   且与离线评测存在个别题分叉——文档已把「不作为数字来源」写进两条运行方式的对照表。
+
+## 2026-12-23 08:25 DPO 参考模型口径修复：PEFT 双 Adapter 模式（Asia/Shanghai UTC+8）
+
+- **问题**：复审 `scripts/train_dpo.py` 时发现，历史 E3a/E3b/E3c 实验直接续训单 SFT LoRA adapter，并向 `DPOTrainer` 传了 `ref_model=None`。在 TRL + PEFT 中，单 adapter 模式下 `ref_model=None` 会临时 `disable_adapter()` 计算参考分布，导致 KL 约束的参考模型实际退回到了 **Base** 而非 **SFT**。
+- **修复**：在 `src/math_posttrain/training.py` 与 `scripts/train_dpo.py` 中新增 `ref_adapter_mode`（默认 `"sft"`）：同一个 4bit 底座上挂载可训练的 `policy` adapter 与冻结的 `sft_ref` adapter，显式向 `DPOConfig` 传递 `model_adapter_name="policy"` 与 `ref_adapter_name="sft_ref"`（几乎零额外显存，12GB 卡可运行），同时保留 `"base"` 选项用于复现历史口径。
+- **验证**：新增 `tests/test_dpo_reference.py` 守卫三种模式行为；历史 E3a/b/c 评测数字保留原样并注明该口径。

@@ -215,7 +215,6 @@ class _FakePeft:
 
     def disable_adapter(self):
         self.disabled += 1
-        outer = self
 
         class _Ctx:
             def __enter__(self):

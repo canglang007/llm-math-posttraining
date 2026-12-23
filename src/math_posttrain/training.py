@@ -1,6 +1,9 @@
 from typing import Any
 
-from torch.utils.data import Dataset
+try:
+    from torch.utils.data import Dataset
+except ImportError:  # 无 torch 环境（如 CPU CI / 本地单测）仍可导入纯逻辑辅助函数
+    Dataset = object  # type: ignore[misc,assignment]
 
 from .prompts import QWEN_CHATML_TEMPLATE
 from .sft import encode_sft_example
@@ -25,8 +28,26 @@ def _torch_dtype(name: str):
     return {"bfloat16": torch.bfloat16, "float16": torch.float16}[name]
 
 
-def load_model_and_tokenizer(config: dict[str, Any], *, adapter_path: str | None = None):
-    import torch
+def build_dpo_adapter_kwargs(ref_adapter_mode: str) -> dict[str, str]:
+    """返回传给 TRL DPOConfig 的 adapter 名称配置。
+
+    - ``"sft"``（默认）：同底座挂两份 LoRA——``policy`` 可训练、``sft_ref`` 冻结，
+      避免 ``ref_model=None`` 时 TRL 临时 ``disable_adapter()`` 退回 Base 模型；
+    - ``"base"``：仅加载单 adapter（复现历史 E3a/b/c 口径，参考分布实为 Base）。
+    """
+    if ref_adapter_mode == "sft":
+        return {"model_adapter_name": "policy", "ref_adapter_name": "sft_ref"}
+    if ref_adapter_mode == "base":
+        return {}
+    raise ValueError(f"unsupported ref_adapter_mode: {ref_adapter_mode!r}; expected 'sft' or 'base'")
+
+
+def load_model_and_tokenizer(
+    config: dict[str, Any],
+    *,
+    adapter_path: str | None = None,
+    ref_adapter_name: str | None = None,
+):
     from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
@@ -60,7 +81,14 @@ def load_model_and_tokenizer(config: dict[str, Any], *, adapter_path: str | None
     # 配置里写 model.base_adapter，或命令行显式传 adapter_path。
     resume_adapter = adapter_path or model_config.get("base_adapter")
     if resume_adapter:
-        model = PeftModel.from_pretrained(model, resume_adapter, is_trainable=True)
+        if ref_adapter_name:
+            model = PeftModel.from_pretrained(
+                model, resume_adapter, adapter_name="policy", is_trainable=True
+            )
+            model.load_adapter(resume_adapter, adapter_name=ref_adapter_name, is_trainable=False)
+            model.set_adapter("policy")
+        else:
+            model = PeftModel.from_pretrained(model, resume_adapter, is_trainable=True)
     else:
         model = get_peft_model(
             model,

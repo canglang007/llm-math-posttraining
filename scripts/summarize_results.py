@@ -133,7 +133,159 @@ RUNS_DEV500: list[dict] = [
     },
 ]
 
-VARIANTS = {"dev200": RUNS_DEV200, "dev500": RUNS_DEV500}
+# vLLM bf16 + greedy 权威终评：GSM8K test 1319 题（11 个模型）
+RUNS_VLLM_TEST: list[dict] = [
+    {
+        "key": "base",
+        "stage": "E0",
+        "label": "Qwen3-4B-Base",
+        "path": "experiments/eval/vllm-test/base.jsonl",
+        "train_data": "—",
+        "note": "零样本基线，无 SFT",
+    },
+    {
+        "key": "sft",
+        "stage": "E1",
+        "label": "SFT (Base+LoRA, 400 步)",
+        "path": "experiments/eval/vllm-test/sft.jsonl",
+        "train_data": "官方 CoT 6973 条",
+        "note": "公共起点（checkpoint-400）",
+    },
+    {
+        "key": "e2a",
+        "stage": "E2a",
+        "label": "RFT (起点 SFT, 114 题)",
+        "path": "experiments/eval/vllm-test/e2a-rft.jsonl",
+        "train_data": "自采正确解 412 条（114 题）",
+        "note": "未按题去重",
+    },
+    {
+        "key": "e2b",
+        "stage": "E2b",
+        "label": "RFT (起点 SFT, 286 题, 验证)",
+        "path": "experiments/eval/vllm-test/e2b-rft300q.jsonl",
+        "train_data": "自采正确解 286 条（每题 1 条）",
+        "note": "A2 消融处理组（经答案验证）",
+    },
+    {
+        "key": "e2c",
+        "stage": "E2c",
+        "label": "RFT (起点 Base, 287 题)",
+        "path": "experiments/eval/vllm-test/e2c-rftbase.jsonl",
+        "train_data": "Base 自采正确解 287 条",
+        "note": "跳过 SFT 直接 RFT",
+    },
+    {
+        "key": "a2",
+        "stage": "A2",
+        "label": "RFT (起点 SFT, 286 题, 不验证)",
+        "path": "experiments/eval/vllm-test/a2-nofilter.jsonl",
+        "train_data": "同批候选不过滤 286 条（含 12.9% 错解）",
+        "note": "A2 消融对照组（不验证）",
+    },
+    {
+        "key": "e3a",
+        "stage": "E3a",
+        "label": "DPO (起点 RFT, 链式)",
+        "path": "experiments/eval/vllm-test/e3a-dpo-from-rft.jsonl",
+        "train_data": "26 对偏好数据",
+        "note": "链式路径 SFT→RFT→DPO",
+    },
+    {
+        "key": "e3b",
+        "stage": "E3b",
+        "label": "DPO (起点 SFT, 26 对)",
+        "path": "experiments/eval/vllm-test/e3b-dpo-from-sft.jsonl",
+        "train_data": "26 对偏好数据",
+        "note": "平行路径 SFT→DPO",
+    },
+    {
+        "key": "e3c",
+        "stage": "E3c",
+        "label": "DPO (起点 SFT, 79 对)",
+        "path": "experiments/eval/vllm-test/e3c-dpo-79pairs.jsonl",
+        "train_data": "79 对偏好数据",
+        "note": "扩样偏好对",
+    },
+    {
+        "key": "e4",
+        "stage": "E4",
+        "label": "GRPO (全量 120 题)",
+        "path": "experiments/eval/vllm-test/e4-grpo.jsonl",
+        "train_data": "在线采样 + 规则奖励（120 题）",
+        "note": "30 步，frac_reward_zero_std≈0.67",
+    },
+    {
+        "key": "e4b",
+        "stage": "E4b",
+        "label": "GRPO (仅 26 道难题)",
+        "path": "experiments/eval/vllm-test/e4b-grpo-hard26.jsonl",
+        "train_data": "难度筛选 26 题 + 在线采样",
+        "note": "16 步，zero_std=0.33",
+    },
+]
+
+# vLLM bf16 + greedy 跨分布评测：MATH-500（5 个核心模型）
+RUNS_VLLM_MATH500: list[dict] = [
+    {
+        "key": "base",
+        "stage": "E0",
+        "label": "Qwen3-4B-Base",
+        "path": "experiments/eval/vllm-math500/base.jsonl",
+        "train_data": "—",
+        "note": "零样本基线",
+    },
+    {
+        "key": "sft",
+        "stage": "E1",
+        "label": "SFT (GSM8K 微调)",
+        "path": "experiments/eval/vllm-math500/sft.jsonl",
+        "train_data": "GSM8K 官方 CoT 6973 条",
+        "note": "检验单分布 SFT 跨分布泛化",
+    },
+    {
+        "key": "e2b",
+        "stage": "E2b",
+        "label": "RFT (286 题, 验证)",
+        "path": "experiments/eval/vllm-math500/e2b.jsonl",
+        "train_data": "GSM8K 自采正确解 286 条",
+        "note": "验证版 RFT",
+    },
+    {
+        "key": "a2",
+        "stage": "A2",
+        "label": "RFT (286 题, 不验证)",
+        "path": "experiments/eval/vllm-math500/a2.jsonl",
+        "train_data": "GSM8K 未验证候选 286 条",
+        "note": "不验证对照组",
+    },
+    {
+        "key": "dpo26",
+        "stage": "E3b",
+        "label": "DPO (26 对)",
+        "path": "experiments/eval/vllm-math500/dpo26.jsonl",
+        "train_data": "GSM8K 偏好对 26 对",
+        "note": "平行 DPO",
+    },
+]
+
+VARIANT_META: dict[str, dict] = {
+    "dev200": {"dataset": "gsm8k", "decoding": "HF 4bit, greedy, batch_size=1", "default_ref": "sft"},
+    "dev500": {"dataset": "gsm8k", "decoding": "HF 4bit, greedy, batch_size=1", "default_ref": "sft"},
+    "vllm-test": {"dataset": "gsm8k", "decoding": "vLLM 0.34 + bf16 + greedy", "default_ref": "sft"},
+    "vllm-math500": {
+        "dataset": "math",
+        "decoding": "vLLM 0.34 + bf16 + greedy, max_new_tokens=1024",
+        "default_ref": "base",
+    },
+}
+
+VARIANTS = {
+    "dev200": RUNS_DEV200,
+    "dev500": RUNS_DEV500,
+    "vllm-test": RUNS_VLLM_TEST,
+    "vllm-math500": RUNS_VLLM_MATH500,
+}
 
 
 def load_rows(path: Path) -> dict[str, dict]:
@@ -149,13 +301,13 @@ def load_rows(path: Path) -> dict[str, dict]:
     return rows
 
 
-def score(rows: dict[str, dict]) -> dict[str, bool]:
+def score(rows: dict[str, dict], dataset: str = DATASET) -> dict[str, bool]:
     """判分：统一走 is_correct。"""
     return {
         key: is_correct(
             record.get("prediction", ""),
             record.get("reference") or record.get("answer") or "",
-            DATASET,
+            dataset,
         )
         for key, record in rows.items()
     }
@@ -170,17 +322,12 @@ def mcnemar(only_a: int, only_b: int) -> float:
     return min(1.0, tail * 2)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="从评测 jsonl 重算主表")
-    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results")
-    parser.add_argument("--reference", default="sft", help="配对检验的参照 run key")
-    parser.add_argument("--variant", choices=sorted(VARIANTS), default="dev200",
-                        help="dev200=九档全量；dev500=三个关键档的 500 题重评")
-    args = parser.parse_args()
-
-    runs = VARIANTS[args.variant]
-
-    args.output_dir.mkdir(parents=True, exist_ok=True)
+def summarize_variant(variant: str, output_dir: Path, reference: str | None = None) -> dict:
+    runs = VARIANTS[variant]
+    meta = VARIANT_META[variant]
+    dataset = meta["dataset"]
+    ref_key = reference or meta["default_ref"]
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     # --- 逐个 run 算指标 ---
     summaries: list[dict] = []
@@ -205,12 +352,12 @@ def main() -> int:
             continue
 
         rows = load_rows(path)
-        graded = score(rows)
+        graded = score(rows, dataset=dataset)
         total = len(graded)
         correct = sum(graded.values())
         extract_fail = sum(
             1 for record in rows.values()
-            if extract_final_answer(record.get("prediction", ""), DATASET) is None
+            if extract_final_answer(record.get("prediction", ""), dataset) is None
         )
         lengths = [len(record.get("prediction", "")) for record in rows.values()]
 
@@ -236,48 +383,51 @@ def main() -> int:
             extra = sorted(value - common_ids)[:3]
             print(f"[warn] {key} 题目集合与其他 run 不一致：缺 {missing}，多 {extra}", file=sys.stderr)
 
-    # --- 配对检验（vs reference） ---
+    # --- 配对检验（vs reference + 关键消融 e2b vs a2） ---
+    def _pair_row(run_key: str, vs_key: str) -> dict:
+        shared = sorted(set(scores[vs_key]) & set(scores[run_key]))
+        only_a = sum(1 for i in shared if scores[run_key][i] and not scores[vs_key][i])
+        only_b = sum(1 for i in shared if scores[vs_key][i] and not scores[run_key][i])
+        both = sum(1 for i in shared if scores[run_key][i] and scores[vs_key][i])
+        neither = len(shared) - only_a - only_b - both
+        return {
+            "run": run_key,
+            "reference": vs_key,
+            "shared_questions": len(shared),
+            "both_correct": both,
+            "only_run": only_a,
+            "only_reference": only_b,
+            "both_wrong": neither,
+            "delta_pt": round((only_a - only_b) / len(shared) * 100, 2) if shared else None,
+            "mcnemar_p": float(f"{mcnemar(only_a, only_b):.4g}"),
+        }
+
     pairwise: list[dict] = []
-    ref_key = args.reference
     if ref_key in scores:
-        ref_scores = scores[ref_key]
         for run in runs:
             key = run["key"]
             if key == ref_key or key not in scores:
                 continue
-            shared = sorted(set(ref_scores) & set(scores[key]))
-            only_a = sum(1 for i in shared if scores[key][i] and not ref_scores[i])
-            only_b = sum(1 for i in shared if ref_scores[i] and not scores[key][i])
-            both = sum(1 for i in shared if scores[key][i] and ref_scores[i])
-            neither = len(shared) - only_a - only_b - both
-            pairwise.append({
-                "run": key,
-                "reference": ref_key,
-                "shared_questions": len(shared),
-                "both_correct": both,
-                "only_run": only_a,
-                "only_reference": only_b,
-                "both_wrong": neither,
-                "delta_pt": round((only_a - only_b) / len(shared) * 100, 2) if shared else None,
-                "mcnemar_p": round(mcnemar(only_a, only_b), 4),
-            })
+            pairwise.append(_pair_row(key, ref_key))
+    if "e2b" in scores and "a2" in scores and ref_key not in {"e2b", "a2"}:
+        pairwise.append(_pair_row("e2b", "a2"))
 
     # --- 写 summary.json ---
     payload = {
-        "dataset": DATASET,
-        "split": args.variant,
-        "decoding": "greedy, batch_size=1",
+        "dataset": dataset,
+        "split": variant,
+        "decoding": meta["decoding"],
         "reference_run": ref_key,
-        "variant": args.variant,
+        "variant": variant,
         "runs": summaries,
         "pairwise_vs_reference": pairwise,
     }
-    (args.output_dir / "summary.json").write_text(
+    (output_dir / "summary.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
     # --- 写 summary.csv ---
-    with (args.output_dir / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
+    with (output_dir / "summary.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["stage", "key", "label", "status", "questions", "correct",
                          "accuracy", "extract_fail", "avg_chars", "train_data", "path"])
@@ -288,7 +438,7 @@ def main() -> int:
                              row["train_data"], row["path"]])
 
     # --- 写 pairwise.csv ---
-    with (args.output_dir / "pairwise.csv").open("w", newline="", encoding="utf-8") as handle:
+    with (output_dir / "pairwise.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["run", "vs", "shared", "both_correct", "only_run",
                          "only_ref", "both_wrong", "delta_pt", "mcnemar_p"])
@@ -298,24 +448,46 @@ def main() -> int:
                              row["both_wrong"], row["delta_pt"], row["mcnemar_p"]])
 
     # --- 控制台表格 ---
-    print(f"\n{'阶段':<5} {'模型':<32} {'题数':>5} {'正确':>5} {'准确率':>8} {'抽取失败':>7}")
-    print("-" * 72)
+    print(f"\n[{variant}] {dataset} | {meta['decoding']}")
+    print(f"{'阶段':<5} {'模型':<34} {'题数':>5} {'正确':>5} {'准确率':>8} {'抽取失败':>7} {'均长':>7}")
+    print("-" * 80)
     for row in summaries:
         if row["status"] != "OK":
-            print(f"{row['stage']:<5} {row['label']:<32} {'—':>5} {'—':>5} {'MISSING':>8} {'—':>7}")
+            print(f"{row['stage']:<5} {row['label']:<34} {'—':>5} {'—':>5} {'MISSING':>8} {'—':>7} {'—':>7}")
             continue
-        print(f"{row['stage']:<5} {row['label']:<32} {row['questions']:>5} "
-              f"{row['correct']:>5} {row['accuracy']:>8.3f} {row['extract_fail']:>7}")
+        print(f"{row['stage']:<5} {row['label']:<34} {row['questions']:>5} "
+              f"{row['correct']:>5} {row['accuracy']:>8.4f} {row['extract_fail']:>7} {row['avg_chars']:>7.1f}")
 
     if pairwise:
-        print(f"\n配对检验（vs {ref_key}）")
-        print("-" * 72)
-        print(f"{'run':<14} {'净差':>8} {'仅它对':>7} {'仅参照':>7} {'p 值':>7}")
+        print(f"\n配对检验（参照 {ref_key} + 核心消融）")
+        print("-" * 80)
+        print(f"{'run':<10} {'vs':<8} {'净差':>9} {'仅它对':>7} {'仅参照':>7} {'p 值':>10}")
         for row in pairwise:
-            print(f"{row['run']:<14} {row['delta_pt']:>+7.1f}pt {row['only_run']:>7} "
-                  f"{row['only_reference']:>7} {row['mcnemar_p']:>7.3f}")
+            print(f"{row['run']:<10} {row['reference']:<8} {row['delta_pt']:>+8.2f}pt "
+                  f"{row['only_run']:>7} {row['only_reference']:>7} {row['mcnemar_p']:>10.4g}")
 
-    print(f"\n已写出：{args.output_dir}/summary.json, summary.csv, pairwise.csv")
+    print(f"\n已写出：{output_dir}/summary.json, summary.csv, pairwise.csv")
+    return payload
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="从评测 jsonl 重算主表")
+    parser.add_argument("--output-dir", type=Path, default=REPO_ROOT / "results")
+    parser.add_argument("--reference", default=None, help="配对检验的参照 run key（默认随 variant 自动选择）")
+    parser.add_argument(
+        "--variant",
+        choices=[*sorted(VARIANTS), "all-vllm"],
+        default="vllm-test",
+        help="vllm-test=GSM8K 1319 权威终评；vllm-math500=MATH-500 跨分布；all-vllm=两者同算；dev200/dev500=历史口径",
+    )
+    args = parser.parse_args()
+
+    if args.variant == "all-vllm":
+        summarize_variant("vllm-test", args.output_dir / "vllm-test", reference=args.reference)
+        summarize_variant("vllm-math500", args.output_dir / "vllm-math500", reference=args.reference)
+        return 0
+
+    summarize_variant(args.variant, args.output_dir, reference=args.reference)
     return 0
 
 

@@ -1,5 +1,7 @@
 # LLM Math Post-Training：一个可量化的后训练数据引擎
 
+[![CI](https://github.com/canglang007/llm-math-posttraining/actions/workflows/ci.yml/badge.svg)](https://github.com/canglang007/llm-math-posttraining/actions/workflows/ci.yml)
+
 用一个 4B 模型（Qwen3-4B-Base）和公开数据（GSM8K），把**"后训练的数据怎么造、怎么验、值多少钱"**
 做成可复现、可检验的实验：11 个模型权重（Base / SFT / 3 个 RFT / 3 个 DPO / 2 个 GRPO）、
 1319 题 test 终评、每一步都做配对显著性检验，
@@ -50,7 +52,15 @@ test 集全程未参与训练、过滤、选模或调参，仅用于最终评测
 | E4b | GRPO（仅 26 道难题） | 0.8112 (1070) | 1 | 0.00pt | 1.000 |
 
 所有后训练分支（RFT / DPO / GRPO）**从同一个 SFT checkpoint-400 出发**，超参一致，
-差异才能归因到方法与数据，而不是起点。完整配对四格见 `docs/main-results.md` 第一节。
+差异才能归因到方法与数据，而不是起点。完整配对四格见 `docs/main-results.md` 第一节，机器可读汇总在 `results/vllm-test/`。
+
+![GSM8K Test Results](docs/assets/gsm8k_test_results.png)
+
+### 跨分布评测：MATH-500（vLLM 0.34 + bf16 + greedy，`max_new_tokens=1024`）
+
+为验证单分布 GSM8K 后训练是否导致跨分布泛化退化，在按 7 学科 × 5 难度分层抽样的 MATH-500 上评测 5 个核心模型（完整拆解见 `docs/math500-cross-domain-analysis.md`，机器可读汇总在 `results/vllm-math500/`）：
+
+![MATH-500 Cross-Domain Analysis](docs/assets/math500_cross_domain.png)
 
 ## 三条发现及其证据链
 
@@ -96,7 +106,7 @@ A2 直接把候选全用上（其中 37 条、12.9% 是错误解）。结果：
 | **统计检验** | 每个对比做 McNemar 配对检验，报 p 值而不是只报均值差 | `docs/main-results.md` |
 | **失败分解** | 把"分数"拆成抽取失败率 × 可解析题正确率，区分"不会答"与"不会收尾" | `docs/failure-analysis-test.md` |
 | **数据纪律** | test 只评一次；train/dev/test 严格隔离；自采样数据一律由公开答案验证 | `scripts/audit_data_integrity.py` |
-| **可复现** | 111 个单测；配置化训练；所有表格由脚本从预测 jsonl 重算，不手抄 | `pytest -q` |
+| **可复现** | 117 个单测 + GitHub Actions CI；配置化训练；所有表格与图表由脚本从预测 jsonl 重算 | `pytest -q` |
 
 ## 局限与结论边界
 
@@ -113,7 +123,7 @@ A2 直接把候选全用上（其中 37 条、12.9% 是错误解）。结果：
 configs/         训练配置（SFT / RFT / DPO / GRPO / A2 对照组，24GB 与 12GB 两套）
 scripts/         数据构造、训练、采样、评测、校准、审计、失败分析
 src/             数据/答案判定/prompt/训练/评测的库代码
-tests/           111 个单测（数据纪律、答案判定、口径守卫、比对逻辑）
+tests/           117 个单测（数据纪律、答案判定、口径守卫、DPO 参考模型与汇总逻辑）
 experiments/eval/     全部逐题预测 jsonl（**入库**，可直接核对本文每个数字）
 experiments/{sft,rft,dpo,grpo}/  模型 adapter 与 checkpoint（**不入库**，体积大；脚本可复现）
 deploy/          服务化：serve.sh（服务器 vLLM 多 LoRA）、run_local.sh + local_server.py（本地 MPS 兜底）、
@@ -128,14 +138,14 @@ demo/live.html        实时对比页：连本地 vLLM 服务，同题并发问 
 
 ```bash
 python3.13 -m venv .venv && .venv/bin/pip install -e '.[dev,eval]'
-.venv/bin/pytest -q                    # 111 passed，不需要 GPU
+.venv/bin/pytest -q                    # 117 passed，不需要 GPU
 
 python scripts/prepare_data.py --dataset gsm8k
 python scripts/build_sft_data.py --dataset gsm8k --split train
 ```
 
 训练与评测另需 `.[train]`（torch / peft / trl / bitsandbytes），
-在 Linux + NVIDIA GPU（12~24 GB）上验证；数据准备与 111 项单测可在 CPU / macOS 上直接运行。
+在 Linux + NVIDIA GPU（12~24 GB）上验证；数据准备与 117 项单测可在 CPU / macOS 上直接运行。
 
 训练（先 dry-run 校验配置与数据，不需要模型）：
 
@@ -196,7 +206,8 @@ python scripts/compare_inference_backends.py \
 
 | 文档 | 内容 |
 |---|---|
-| `docs/main-results.md` | **结果汇总**：test 权威表 → 口径校准 → 历史基准 → 时间顺序的结论附录 |
+| `docs/main-results.md` | **结果汇总**：test 权威表 → MATH-500 跨分布 → 口径校准 → 历史基准 |
+| `docs/math500-cross-domain-analysis.md` | MATH-500 跨分布分层拆解（Level 1–5 难度、7 学科与典型截断样例） |
 | `docs/failure-analysis-test.md` | test 失败分析：抽取失败、错解污染、DPO 改变的是推理路径，含可复现的实例 |
 | `docs/e0-failure-analysis.md` | Base 的 27 个抽取失败模式、判分口径敏感度、长度与正确率的关系 |
 | `docs/eos-stop-diagnosis.md` | 停止符问题的定位过程（loss 按位置拆分 → 对照实验 → 换停止符） |

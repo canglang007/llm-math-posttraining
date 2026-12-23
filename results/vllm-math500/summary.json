@@ -1,0 +1,141 @@
+{
+  "dataset": "math",
+  "split": "vllm-math500",
+  "decoding": "vLLM 0.34 + bf16 + greedy, max_new_tokens=1024",
+  "reference_run": "base",
+  "variant": "vllm-math500",
+  "runs": [
+    {
+      "key": "base",
+      "stage": "E0",
+      "label": "Qwen3-4B-Base",
+      "path": "experiments/eval/vllm-math500/base.jsonl",
+      "train_data": "—",
+      "note": "零样本基线",
+      "status": "OK",
+      "questions": 500,
+      "correct": 313,
+      "accuracy": 0.626,
+      "extract_fail": 74,
+      "extract_fail_rate": 0.148,
+      "avg_chars": 1212.1
+    },
+    {
+      "key": "sft",
+      "stage": "E1",
+      "label": "SFT (GSM8K 微调)",
+      "path": "experiments/eval/vllm-math500/sft.jsonl",
+      "train_data": "GSM8K 官方 CoT 6973 条",
+      "note": "检验单分布 SFT 跨分布泛化",
+      "status": "OK",
+      "questions": 500,
+      "correct": 232,
+      "accuracy": 0.464,
+      "extract_fail": 72,
+      "extract_fail_rate": 0.144,
+      "avg_chars": 517.8
+    },
+    {
+      "key": "e2b",
+      "stage": "E2b",
+      "label": "RFT (286 题, 验证)",
+      "path": "experiments/eval/vllm-math500/e2b.jsonl",
+      "train_data": "GSM8K 自采正确解 286 条",
+      "note": "验证版 RFT",
+      "status": "OK",
+      "questions": 500,
+      "correct": 242,
+      "accuracy": 0.484,
+      "extract_fail": 54,
+      "extract_fail_rate": 0.108,
+      "avg_chars": 481.8
+    },
+    {
+      "key": "a2",
+      "stage": "A2",
+      "label": "RFT (286 题, 不验证)",
+      "path": "experiments/eval/vllm-math500/a2.jsonl",
+      "train_data": "GSM8K 未验证候选 286 条",
+      "note": "不验证对照组",
+      "status": "OK",
+      "questions": 500,
+      "correct": 230,
+      "accuracy": 0.46,
+      "extract_fail": 62,
+      "extract_fail_rate": 0.124,
+      "avg_chars": 454.4
+    },
+    {
+      "key": "dpo26",
+      "stage": "E3b",
+      "label": "DPO (26 对)",
+      "path": "experiments/eval/vllm-math500/dpo26.jsonl",
+      "train_data": "GSM8K 偏好对 26 对",
+      "note": "平行 DPO",
+      "status": "OK",
+      "questions": 500,
+      "correct": 230,
+      "accuracy": 0.46,
+      "extract_fail": 81,
+      "extract_fail_rate": 0.162,
+      "avg_chars": 549.5
+    }
+  ],
+  "pairwise_vs_reference": [
+    {
+      "run": "sft",
+      "reference": "base",
+      "shared_questions": 500,
+      "both_correct": 193,
+      "only_run": 39,
+      "only_reference": 120,
+      "both_wrong": 148,
+      "delta_pt": -16.2,
+      "mcnemar_p": 8.659e-11
+    },
+    {
+      "run": "e2b",
+      "reference": "base",
+      "shared_questions": 500,
+      "both_correct": 200,
+      "only_run": 42,
+      "only_reference": 113,
+      "both_wrong": 145,
+      "delta_pt": -14.2,
+      "mcnemar_p": 1.048e-08
+    },
+    {
+      "run": "a2",
+      "reference": "base",
+      "shared_questions": 500,
+      "both_correct": 189,
+      "only_run": 41,
+      "only_reference": 124,
+      "both_wrong": 146,
+      "delta_pt": -16.6,
+      "mcnemar_p": 6.801e-11
+    },
+    {
+      "run": "dpo26",
+      "reference": "base",
+      "shared_questions": 500,
+      "both_correct": 192,
+      "only_run": 38,
+      "only_reference": 121,
+      "both_wrong": 149,
+      "delta_pt": -16.6,
+      "mcnemar_p": 2.748e-11
+    },
+    {
+      "run": "e2b",
+      "reference": "a2",
+      "shared_questions": 500,
+      "both_correct": 206,
+      "only_run": 36,
+      "only_reference": 24,
+      "both_wrong": 234,
+      "delta_pt": 2.4,
+      "mcnemar_p": 0.155
+    }
+  ]
+}
