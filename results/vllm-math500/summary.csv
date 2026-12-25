@@ -1,6 +1,7 @@
 stage,key,label,status,questions,correct,accuracy,extract_fail,avg_chars,train_data,path
 E0,base,Qwen3-4B-Base,OK,500,313,0.626,74,1212.1,—,experiments/eval/vllm-math500/base.jsonl
 E1,sft,SFT (GSM8K 微调),OK,500,232,0.464,72,517.8,GSM8K 官方 CoT 6973 条,experiments/eval/vllm-math500/sft.jsonl
+E1-Mix,e1_mix,SFT (GSM8K+MATH 1:1),OK,500,254,0.508,30,483.8,GSM8K 3500 + MATH 3500（同 400 步）,experiments/eval/vllm-math500/e1-mix.jsonl
 E2b,e2b,"RFT (286 题, 验证)",OK,500,242,0.484,54,481.8,GSM8K 自采正确解 286 条,experiments/eval/vllm-math500/e2b.jsonl
 A2,a2,"RFT (286 题, 不验证)",OK,500,230,0.46,62,454.4,GSM8K 未验证候选 286 条,experiments/eval/vllm-math500/a2.jsonl
 E3b,dpo26,DPO (26 对),OK,500,230,0.46,81,549.5,GSM8K 偏好对 26 对,experiments/eval/vllm-math500/dpo26.jsonl

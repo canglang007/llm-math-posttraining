@@ -21,7 +21,8 @@ ASSETS_DIR = REPO_ROOT / "docs/assets"
 
 SHORT_LABELS = {
     "base": "E0: Base",
-    "sft": "E1: SFT (baseline)",
+    "sft": "E1: SFT (GSM8K)",
+    "e1_mix": "E1-Mix: SFT (GSM8K+MATH)",
     "e2a": "E2a: RFT (114q)",
     "e2b": "E2b: RFT (286q, verified)",
     "e2c": "E2c: RFT (from Base)",
@@ -48,6 +49,8 @@ def plot_gsm8k_test(summary_path: Path, out_path: Path) -> None:
             colors.append("#94a3b8")
         elif r["key"] == "sft":
             colors.append("#2563eb")
+        elif r["key"] == "e1_mix":
+            colors.append("#7c3aed")
         elif r["key"] == "e2b":
             colors.append("#16a34a")
         elif r["key"] == "a2":
@@ -68,6 +71,8 @@ def plot_gsm8k_test(summary_path: Path, out_path: Path) -> None:
         tag = f"{val:.2f}%"
         if r["key"] == "base":
             tag += "  (-5.08pt, p=0.0002)"
+        elif r["key"] == "e1_mix":
+            tag += "  (+1.14pt vs SFT, best)"
         elif r["key"] == "a2":
             tag += "  (-1.74pt vs E2b, p=0.022)"
         elif r["key"] == "e3b":
@@ -98,15 +103,15 @@ def plot_math500(summary_path: Path, breakdown_path: Path, out_path: Path) -> No
     breakdown = json.loads(breakdown_path.read_text(encoding="utf-8"))
 
     runs = [r for r in summary["runs"] if r["status"] == "OK"]
-    names = ["Base", "SFT", "RFT\n(verified)", "RFT\n(unverified)", "DPO\n(26 pairs)"]
+    names = ["Base", "SFT\n(GSM8K)", "E1-Mix\n(1:1 Mix)", "RFT\n(verified)", "RFT\n(unverified)", "DPO\n(26 pairs)"]
     accs = [r["accuracy"] * 100 for r in runs]
     lens = [r["avg_chars"] for r in runs]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.4), dpi=200)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=200)
 
     # Left: Accuracy vs Avg Output Length
     x = np.arange(len(runs))
-    bar_colors = ["#475569", "#dc2626", "#16a34a", "#f97316", "#0ea5e9"]
+    bar_colors = ["#475569", "#dc2626", "#7c3aed", "#16a34a", "#f97316", "#0ea5e9"]
     bars = ax1.bar(x, accs, width=0.52, color=bar_colors, alpha=0.88, label="Pass@1 (%)")
     for bar, v in zip(bars, accs):
         ax1.text(bar.get_x() + bar.get_width() / 2, v + 1.2, f"{v:.1f}%",
@@ -134,6 +139,7 @@ def plot_math500(summary_path: Path, breakdown_path: Path, out_path: Path) -> No
     lx = np.arange(len(levels))
     series = [
         ("base", "E0 Base", "#334155", "-o"),
+        ("e1-mix", "E1-Mix (GSM8K+MATH)", "#7c3aed", "-D"),
         ("sft", "E1 SFT (GSM8K)", "#dc2626", "-s"),
         ("e2b", "E2b RFT (verified)", "#16a34a", "--^"),
         ("a2", "A2 RFT (unverified)", "#f97316", ":d"),

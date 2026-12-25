@@ -1,0 +1,42 @@
+# E1-Mix：GSM8K + MATH 混合分布 SFT（1:1 配比，7000 条）
+#
+# 目的：验证在相同底座、相同 LoRA 结构与相同 400 步预算下，混入 MATH 长 CoT
+# 能否在不降低 GSM8K 域内准确率的前提下，修复单分布 SFT 导致的 MATH-500 长度坍缩。
+model:
+  path: /root/models/Qwen3-4B-Base
+  load_in_4bit: true
+  compute_dtype: bfloat16
+  max_seq_len: 1536
+  force_chat_template: true
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  output_dir: experiments/sft/qwen3-4b-gsm8k-math-mix
+  train_file: data/processed/sft/gsm8k-math-mix-train.jsonl
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 2.0e-4
+  num_train_epochs: 2
+  warmup_ratio: 0.03
+  lr_scheduler_type: cosine
+  logging_steps: 10
+  save_strategy: steps
+  save_steps: 200
+  save_total_limit: 2
+  bf16: true
+  gradient_checkpointing: true
+  optim: paged_adamw_8bit
+  seed: 42
+  max_steps: 400

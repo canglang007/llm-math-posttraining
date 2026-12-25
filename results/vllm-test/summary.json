@@ -36,6 +36,21 @@
       "avg_chars": 274.4
     },
     {
+      "key": "e1_mix",
+      "stage": "E1-Mix",
+      "label": "SFT (GSM8K+MATH 1:1, 400 步)",
+      "path": "experiments/eval/vllm-test/e1-mix.jsonl",
+      "train_data": "GSM8K 3500 + MATH 3500（同 400 步）",
+      "note": "混合分布数据配比对照实验",
+      "status": "OK",
+      "questions": 1319,
+      "correct": 1085,
+      "accuracy": 0.8226,
+      "extract_fail": 3,
+      "extract_fail_rate": 0.0023,
+      "avg_chars": 284.1
+    },
+    {
       "key": "e2a",
       "stage": "E2a",
       "label": "RFT (起点 SFT, 114 题)",
@@ -182,6 +197,17 @@
       "both_wrong": 125,
       "delta_pt": -5.08,
       "mcnemar_p": 0.0001903
+    },
+    {
+      "run": "e1_mix",
+      "reference": "sft",
+      "shared_questions": 1319,
+      "both_correct": 1007,
+      "only_run": 78,
+      "only_reference": 63,
+      "both_wrong": 171,
+      "delta_pt": 1.14,
+      "mcnemar_p": 0.2383
     },
     {
       "run": "e2a",

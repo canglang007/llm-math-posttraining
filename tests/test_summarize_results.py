@@ -17,8 +17,8 @@ def test_mcnemar_exact_values():
 def test_vllm_variants_registered():
     assert "vllm-test" in sr.VARIANTS
     assert "vllm-math500" in sr.VARIANTS
-    assert len(sr.VARIANTS["vllm-test"]) == 11
-    assert len(sr.VARIANTS["vllm-math500"]) == 5
+    assert len(sr.VARIANTS["vllm-test"]) == 12
+    assert len(sr.VARIANTS["vllm-math500"]) == 6
     assert sr.VARIANT_META["vllm-test"]["dataset"] == "gsm8k"
     assert sr.VARIANT_META["vllm-math500"]["dataset"] == "math"
 

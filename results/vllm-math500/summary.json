@@ -36,6 +36,21 @@
       "avg_chars": 517.8
     },
     {
+      "key": "e1_mix",
+      "stage": "E1-Mix",
+      "label": "SFT (GSM8K+MATH 1:1)",
+      "path": "experiments/eval/vllm-math500/e1-mix.jsonl",
+      "train_data": "GSM8K 3500 + MATH 3500（同 400 步）",
+      "note": "混合分布缓解跨分布退化（相对 SFT +4.40pt, p=0.043）",
+      "status": "OK",
+      "questions": 500,
+      "correct": 254,
+      "accuracy": 0.508,
+      "extract_fail": 30,
+      "extract_fail_rate": 0.06,
+      "avg_chars": 483.8
+    },
+    {
       "key": "e2b",
       "stage": "E2b",
       "label": "RFT (286 题, 验证)",
@@ -92,6 +107,17 @@
       "both_wrong": 148,
       "delta_pt": -16.2,
       "mcnemar_p": 8.659e-11
+    },
+    {
+      "run": "e1_mix",
+      "reference": "base",
+      "shared_questions": 500,
+      "both_correct": 210,
+      "only_run": 44,
+      "only_reference": 103,
+      "both_wrong": 143,
+      "delta_pt": -11.8,
+      "mcnemar_p": 1.255e-06
     },
     {
       "run": "e2b",

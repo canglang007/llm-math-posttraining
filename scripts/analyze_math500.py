@@ -21,6 +21,7 @@ from math_posttrain.answers import extract_boxed, is_correct  # noqa: E402
 MODELS = [
     ("base", "E0 Base"),
     ("sft", "E1 SFT"),
+    ("e1-mix", "E1-Mix (GSM8K+MATH)"),
     ("e2b", "E2b RFT(验证)"),
     ("a2", "A2 RFT(不验证)"),
     ("dpo26", "E3b DPO(26对)"),
@@ -124,16 +125,16 @@ def render_markdown(report: dict) -> str:
         "",
         "## 一、按难度分层（Level 1–5）",
         "",
-        "| 难度 | 题数 | E0 Base | E1 SFT | SFT−Base | Base 均长 | SFT 均长 | E2b RFT(验证) | A2 RFT(不验证) | E3b DPO |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| 难度 | 题数 | E0 Base | E1 SFT | E1-Mix | Mix−SFT | Base 均长 | SFT 均长 | E2b RFT(验证) | A2 RFT(不验证) | E3b DPO |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for level in LEVELS:
         row = report["by_level"][level]
         m = row["models"]
-        diff = (m["sft"]["accuracy"] - m["base"]["accuracy"]) * 100
+        diff = (m["e1-mix"]["accuracy"] - m["sft"]["accuracy"]) * 100
         lines.append(
             f"| {level} | {row['total']} | {m['base']['accuracy']:.4f} | {m['sft']['accuracy']:.4f} "
-            f"| **{diff:+.2f}pt** | {m['base']['avg_chars']:.0f} | {m['sft']['avg_chars']:.0f} "
+            f"| {m['e1-mix']['accuracy']:.4f} | **{diff:+.2f}pt** | {m['base']['avg_chars']:.0f} | {m['sft']['avg_chars']:.0f} "
             f"| {m['e2b']['accuracy']:.4f} | {m['a2']['accuracy']:.4f} | {m['dpo26']['accuracy']:.4f} |"
         )
 
@@ -141,15 +142,15 @@ def render_markdown(report: dict) -> str:
         "",
         "## 二、按学科分层（7 学科）",
         "",
-        "| 学科 | 题数 | E0 Base | E1 SFT | SFT−Base | E2b RFT(验证) | A2 RFT(不验证) | E3b DPO |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| 学科 | 题数 | E0 Base | E1 SFT | E1-Mix | Mix−SFT | E2b RFT(验证) | A2 RFT(不验证) | E3b DPO |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ])
     for cat, row in report["by_category"].items():
         m = row["models"]
-        diff = (m["sft"]["accuracy"] - m["base"]["accuracy"]) * 100
+        diff = (m["e1-mix"]["accuracy"] - m["sft"]["accuracy"]) * 100
         lines.append(
             f"| `{cat}` | {row['total']} | {m['base']['accuracy']:.4f} | {m['sft']['accuracy']:.4f} "
-            f"| {diff:+.2f}pt | {m['e2b']['accuracy']:.4f} | {m['a2']['accuracy']:.4f} | {m['dpo26']['accuracy']:.4f} |"
+            f"| {m['e1-mix']['accuracy']:.4f} | {diff:+.2f}pt | {m['e2b']['accuracy']:.4f} | {m['a2']['accuracy']:.4f} | {m['dpo26']['accuracy']:.4f} |"
         )
 
     bo = report["base_only_sft_wrong"]

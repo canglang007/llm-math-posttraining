@@ -1,5 +1,6 @@
 run,vs,shared,both_correct,only_run,only_ref,both_wrong,delta_pt,mcnemar_p
 base,sft,1319,879,124,191,125,-5.08,0.0001903
+e1_mix,sft,1319,1007,78,63,171,1.14,0.2383
 e2a,sft,1319,1014,53,56,196,-0.23,0.8482
 e2b,sft,1319,1004,67,66,182,0.08,1.0
 e2c,sft,1319,934,131,136,118,-0.38,0.8067

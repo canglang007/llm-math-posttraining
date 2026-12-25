@@ -152,6 +152,14 @@ RUNS_VLLM_TEST: list[dict] = [
         "note": "公共起点（checkpoint-400）",
     },
     {
+        "key": "e1_mix",
+        "stage": "E1-Mix",
+        "label": "SFT (GSM8K+MATH 1:1, 400 步)",
+        "path": "experiments/eval/vllm-test/e1-mix.jsonl",
+        "train_data": "GSM8K 3500 + MATH 3500（同 400 步）",
+        "note": "混合分布数据配比对照实验",
+    },
+    {
         "key": "e2a",
         "stage": "E2a",
         "label": "RFT (起点 SFT, 114 题)",
@@ -242,6 +250,14 @@ RUNS_VLLM_MATH500: list[dict] = [
         "path": "experiments/eval/vllm-math500/sft.jsonl",
         "train_data": "GSM8K 官方 CoT 6973 条",
         "note": "检验单分布 SFT 跨分布泛化",
+    },
+    {
+        "key": "e1_mix",
+        "stage": "E1-Mix",
+        "label": "SFT (GSM8K+MATH 1:1)",
+        "path": "experiments/eval/vllm-math500/e1-mix.jsonl",
+        "train_data": "GSM8K 3500 + MATH 3500（同 400 步）",
+        "note": "混合分布缓解跨分布退化（相对 SFT +4.40pt, p=0.043）",
     },
     {
         "key": "e2b",
