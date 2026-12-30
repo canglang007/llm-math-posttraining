@@ -1,0 +1,12 @@
+{
+  "logged_steps": 60,
+  "reward_mean": 0.4625,
+  "reward_first": 0.46875,
+  "reward_last": 0.5,
+  "frac_reward_zero_std_mean": 0.2542,
+  "frac_reward_zero_std_min": 0.0,
+  "frac_reward_zero_std_max": 0.75,
+  "completion_mean_length_avg": 209.9068,
+  "completion_mean_length_max": 456.0,
+  "completion_clipped_ratio_avg": 0.0167
+}

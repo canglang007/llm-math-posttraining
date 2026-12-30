@@ -1,0 +1,53 @@
+{
+  "dataset": "math",
+  "split": "grpo_l24_dev (200 stratified L2-4 questions, disjoint from E1-Mix / GRPO train / MATH-500)",
+  "decoding": "vLLM bf16 + greedy, max_new_tokens=1024",
+  "selected_checkpoint": "grpo-ckpt-30",
+  "runs": [
+    {
+      "tag": "e1-mix",
+      "label": "E1-Mix (bf16 repro start)",
+      "questions": 200,
+      "correct": 127,
+      "accuracy": 0.635,
+      "extract_fail": 17,
+      "avg_chars": 439.6
+    },
+    {
+      "tag": "grpo-ckpt-30",
+      "label": "GRPO checkpoint-30 (60q / 480 rollouts)",
+      "questions": 200,
+      "correct": 130,
+      "accuracy": 0.65,
+      "extract_fail": 14,
+      "avg_chars": 435.8
+    },
+    {
+      "tag": "grpo-ckpt-60",
+      "label": "GRPO checkpoint-60 (120q / 960 rollouts)",
+      "questions": 200,
+      "correct": 125,
+      "accuracy": 0.625,
+      "extract_fail": 11,
+      "avg_chars": 415.1
+    },
+    {
+      "tag": "grpo-ckpt-90",
+      "label": "GRPO checkpoint-90 (180q / 1440 rollouts)",
+      "questions": 200,
+      "correct": 127,
+      "accuracy": 0.635,
+      "extract_fail": 17,
+      "avg_chars": 456.6
+    },
+    {
+      "tag": "grpo-ckpt-120",
+      "label": "GRPO checkpoint-120 (240q / 1920 rollouts)",
+      "questions": 200,
+      "correct": 126,
+      "accuracy": 0.63,
+      "extract_fail": 13,
+      "avg_chars": 441.8
+    }
+  ]
+}

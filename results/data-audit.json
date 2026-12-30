@@ -114,5 +114,69 @@
       "covers_dev200": true
     }
   },
+  "math": {
+    "files": {
+      "math_raw_train": {
+        "path": "data/raw/math/train.jsonl",
+        "rows": 7498,
+        "unique_ids": 7498,
+        "duplicates": 0
+      },
+      "math_raw_test": {
+        "path": "data/raw/math/test.jsonl",
+        "rows": 5000,
+        "unique_ids": 5000,
+        "duplicates": 0
+      },
+      "math500_test": {
+        "path": "data/processed/math/test_stratified_500.jsonl",
+        "rows": 500,
+        "unique_ids": 500,
+        "duplicates": 0
+      },
+      "e1_mix_train": {
+        "path": "data/processed/sft/gsm8k-math-mix-train.jsonl",
+        "rows": 3500,
+        "unique_ids": 3500,
+        "duplicates": 0
+      },
+      "math_sft_dev": {
+        "path": "data/processed/sft/math-dev.raw.jsonl",
+        "rows": 500,
+        "unique_ids": 500,
+        "duplicates": 0
+      },
+      "math_grpo_l24_train": {
+        "path": "data/processed/math/grpo_l24_train.jsonl",
+        "rows": 800,
+        "unique_ids": 800,
+        "duplicates": 0
+      },
+      "math_grpo_l24_dev": {
+        "path": "data/processed/math/grpo_l24_dev.jsonl",
+        "rows": 200,
+        "unique_ids": 200,
+        "duplicates": 0
+      }
+    },
+    "checks": {
+      "math500_outside_raw_test": 0,
+      "grpo_train_outside_raw_train": 0,
+      "grpo_dev_outside_raw_train": 0,
+      "e1_mix_math_outside_raw_train": 0,
+      "grpo_train_cap_grpo_dev": 0,
+      "grpo_train_cap_e1_mix": 0,
+      "grpo_dev_cap_e1_mix": 0,
+      "grpo_train_cap_math500": 0,
+      "grpo_dev_cap_math500": 0,
+      "e1_mix_cap_math500": 0,
+      "grpo_train_cap_raw_test": 0,
+      "grpo_dev_cap_raw_test": 0,
+      "raw_train_cap_raw_test": 0,
+      "math_grpo_l24_train_outside_l24": 0,
+      "math_grpo_l24_dev_outside_l24": 0
+    },
+    "passed": true
+  },
   "passed": true
 }

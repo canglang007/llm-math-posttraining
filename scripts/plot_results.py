@@ -32,6 +32,27 @@ SHORT_LABELS = {
     "e3c": "E3c: DPO (79 pairs)",
     "e4": "E4: GRPO (120q)",
     "e4b": "E4b: GRPO (hard 26q)",
+    "e4_math": "E4-MATH: GRPO (L2–4)",
+}
+
+MATH_SHORT_LABELS = {
+    "base": "Base",
+    "sft": "SFT\n(GSM8K)",
+    "e1_mix": "E1-Mix\n(1:1 Mix)",
+    "e4_math": "E4-MATH\n(GRPO L2–4)",
+    "e2b": "RFT\n(verified)",
+    "a2": "RFT\n(unverified)",
+    "dpo26": "DPO\n(26 pairs)",
+}
+
+MATH_BAR_COLORS = {
+    "base": "#475569",
+    "sft": "#dc2626",
+    "e1_mix": "#7c3aed",
+    "e4_math": "#0d9488",
+    "e2b": "#16a34a",
+    "a2": "#f97316",
+    "dpo26": "#0ea5e9",
 }
 
 
@@ -51,6 +72,8 @@ def plot_gsm8k_test(summary_path: Path, out_path: Path) -> None:
             colors.append("#2563eb")
         elif r["key"] == "e1_mix":
             colors.append("#7c3aed")
+        elif r["key"] == "e4_math":
+            colors.append("#0d9488")
         elif r["key"] == "e2b":
             colors.append("#16a34a")
         elif r["key"] == "a2":
@@ -77,6 +100,8 @@ def plot_gsm8k_test(summary_path: Path, out_path: Path) -> None:
             tag += "  (-1.74pt vs E2b, p=0.022)"
         elif r["key"] == "e3b":
             tag += "  (+0.91pt, p=0.23 n.s.)"
+        elif r["key"] == "e4_math":
+            tag += "  (+0.68pt, no forgetting)"
         ax.text(val + 2.35, bar.get_y() + bar.get_height() / 2, tag,
                 va="center", ha="left", fontsize=8.5, color="#1e293b", fontweight="medium")
 
@@ -103,15 +128,15 @@ def plot_math500(summary_path: Path, breakdown_path: Path, out_path: Path) -> No
     breakdown = json.loads(breakdown_path.read_text(encoding="utf-8"))
 
     runs = [r for r in summary["runs"] if r["status"] == "OK"]
-    names = ["Base", "SFT\n(GSM8K)", "E1-Mix\n(1:1 Mix)", "RFT\n(verified)", "RFT\n(unverified)", "DPO\n(26 pairs)"]
+    names = [MATH_SHORT_LABELS.get(r["key"], r["key"]) for r in runs]
     accs = [r["accuracy"] * 100 for r in runs]
     lens = [r["avg_chars"] for r in runs]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5), dpi=200)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.6), dpi=200)
 
     # Left: Accuracy vs Avg Output Length
     x = np.arange(len(runs))
-    bar_colors = ["#475569", "#dc2626", "#7c3aed", "#16a34a", "#f97316", "#0ea5e9"]
+    bar_colors = [MATH_BAR_COLORS.get(r["key"], "#64748b") for r in runs]
     bars = ax1.bar(x, accs, width=0.52, color=bar_colors, alpha=0.88, label="Pass@1 (%)")
     for bar, v in zip(bars, accs):
         ax1.text(bar.get_x() + bar.get_width() / 2, v + 1.2, f"{v:.1f}%",
@@ -140,8 +165,9 @@ def plot_math500(summary_path: Path, breakdown_path: Path, out_path: Path) -> No
     series = [
         ("base", "E0 Base", "#334155", "-o"),
         ("e1-mix", "E1-Mix (GSM8K+MATH)", "#7c3aed", "-D"),
+        ("e4-math-grpo", "E4-MATH GRPO (L2–4)", "#0d9488", "-^"),
         ("sft", "E1 SFT (GSM8K)", "#dc2626", "-s"),
-        ("e2b", "E2b RFT (verified)", "#16a34a", "--^"),
+        ("e2b", "E2b RFT (verified)", "#16a34a", "--v"),
         ("a2", "A2 RFT (unverified)", "#f97316", ":d"),
     ]
     for key, label, color, style in series:

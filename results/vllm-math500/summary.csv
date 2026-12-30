@@ -5,3 +5,4 @@ E1-Mix,e1_mix,SFT (GSM8K+MATH 1:1),OK,500,254,0.508,30,483.8,GSM8K 3500 + MATH 3
 E2b,e2b,"RFT (286 题, 验证)",OK,500,242,0.484,54,481.8,GSM8K 自采正确解 286 条,experiments/eval/vllm-math500/e2b.jsonl
 A2,a2,"RFT (286 题, 不验证)",OK,500,230,0.46,62,454.4,GSM8K 未验证候选 286 条,experiments/eval/vllm-math500/a2.jsonl
 E3b,dpo26,DPO (26 对),OK,500,230,0.46,81,549.5,GSM8K 偏好对 26 对,experiments/eval/vllm-math500/dpo26.jsonl
+E4-MATH,e4_math,"GRPO (起点 E1-Mix, MATH L2–4)",OK,500,257,0.514,41,504.7,MATH L2–4 在线采样 G=8（ckpt-30，MATH-dev 选模）,experiments/eval/vllm-math500/e4-math-grpo.jsonl

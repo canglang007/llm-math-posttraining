@@ -94,6 +94,21 @@
       "extract_fail": 81,
       "extract_fail_rate": 0.162,
       "avg_chars": 549.5
+    },
+    {
+      "key": "e4_math",
+      "stage": "E4-MATH",
+      "label": "GRPO (起点 E1-Mix, MATH L2–4)",
+      "path": "experiments/eval/vllm-math500/e4-math-grpo.jsonl",
+      "train_data": "MATH L2–4 在线采样 G=8（ckpt-30，MATH-dev 选模）",
+      "note": "vs SFT +5.00pt (p=0.030)，vs E1-Mix +0.60pt (p=0.820 n.s.)",
+      "status": "OK",
+      "questions": 500,
+      "correct": 257,
+      "accuracy": 0.514,
+      "extract_fail": 41,
+      "extract_fail_rate": 0.082,
+      "avg_chars": 504.7
     }
   ],
   "pairwise_vs_reference": [
@@ -153,6 +168,17 @@
       "mcnemar_p": 2.748e-11
     },
     {
+      "run": "e4_math",
+      "reference": "base",
+      "shared_questions": 500,
+      "both_correct": 214,
+      "only_run": 43,
+      "only_reference": 99,
+      "both_wrong": 144,
+      "delta_pt": -11.2,
+      "mcnemar_p": 2.958e-06
+    },
+    {
       "run": "e2b",
       "reference": "a2",
       "shared_questions": 500,
@@ -162,6 +188,28 @@
       "both_wrong": 234,
       "delta_pt": 2.4,
       "mcnemar_p": 0.155
+    },
+    {
+      "run": "e4_math",
+      "reference": "e1_mix",
+      "shared_questions": 500,
+      "both_correct": 217,
+      "only_run": 40,
+      "only_reference": 37,
+      "both_wrong": 206,
+      "delta_pt": 0.6,
+      "mcnemar_p": 0.8199
+    },
+    {
+      "run": "e4_math",
+      "reference": "sft",
+      "shared_questions": 500,
+      "both_correct": 183,
+      "only_run": 74,
+      "only_reference": 49,
+      "both_wrong": 194,
+      "delta_pt": 5.0,
+      "mcnemar_p": 0.03005
     }
   ]
 }

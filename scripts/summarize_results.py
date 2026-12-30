@@ -133,7 +133,7 @@ RUNS_DEV500: list[dict] = [
     },
 ]
 
-# vLLM bf16 + greedy 权威终评：GSM8K test 1319 题（11 个模型）
+# vLLM bf16 + greedy 权威终评：GSM8K test 1319 题（13 个模型）
 RUNS_VLLM_TEST: list[dict] = [
     {
         "key": "base",
@@ -231,9 +231,17 @@ RUNS_VLLM_TEST: list[dict] = [
         "train_data": "难度筛选 26 题 + 在线采样",
         "note": "16 步，zero_std=0.33",
     },
+    {
+        "key": "e4_math",
+        "stage": "E4-MATH",
+        "label": "GRPO (起点 E1-Mix, MATH L2–4)",
+        "path": "experiments/eval/vllm-test/e4-math-grpo.jsonl",
+        "train_data": "MATH L2–4 在线采样 G=8（ckpt-30，MATH-dev 选模）",
+        "note": "120 步训练 zero_std=0.254，ckpt-30 域内零遗忘",
+    },
 ]
 
-# vLLM bf16 + greedy 跨分布评测：MATH-500（5 个核心模型）
+# vLLM bf16 + greedy 跨分布评测：MATH-500（7 个核心模型）
 RUNS_VLLM_MATH500: list[dict] = [
     {
         "key": "base",
@@ -282,6 +290,14 @@ RUNS_VLLM_MATH500: list[dict] = [
         "path": "experiments/eval/vllm-math500/dpo26.jsonl",
         "train_data": "GSM8K 偏好对 26 对",
         "note": "平行 DPO",
+    },
+    {
+        "key": "e4_math",
+        "stage": "E4-MATH",
+        "label": "GRPO (起点 E1-Mix, MATH L2–4)",
+        "path": "experiments/eval/vllm-math500/e4-math-grpo.jsonl",
+        "train_data": "MATH L2–4 在线采样 G=8（ckpt-30，MATH-dev 选模）",
+        "note": "vs SFT +5.00pt (p=0.030)，vs E1-Mix +0.60pt (p=0.820 n.s.)",
     },
 ]
 
@@ -427,6 +443,10 @@ def summarize_variant(variant: str, output_dir: Path, reference: str | None = No
             pairwise.append(_pair_row(key, ref_key))
     if "e2b" in scores and "a2" in scores and ref_key not in {"e2b", "a2"}:
         pairwise.append(_pair_row("e2b", "a2"))
+    if "e4_math" in scores and "e1_mix" in scores and ref_key not in {"e4_math", "e1_mix"}:
+        pairwise.append(_pair_row("e4_math", "e1_mix"))
+    if "e4_math" in scores and "sft" in scores and ref_key not in {"e4_math", "sft"}:
+        pairwise.append(_pair_row("e4_math", "sft"))
 
     # --- 写 summary.json ---
     payload = {

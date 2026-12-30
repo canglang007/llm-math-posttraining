@@ -1,0 +1,77 @@
+# 方案 A：E1-Mix → MATH Level 2–4 在线 GRPO（16 GB 单卡主配置）
+#
+# 实验动机：
+#   - E1-Mix（GSM8K+MATH 1:1 混合 SFT）已将 MATH-500 从 E1 的 0.4640 拉回至 0.5080
+#     （+4.40pt，p=0.043，Level 1–3 回升明显），但因 MATH 官方题解偏短（均长 543 字符），
+#     输出均长仍停留在 484 字符，Level 4–5 长链推理尚未恢复。
+#   - 此前 GSM8K GRPO（E4）因 73% 题 4/4 全对导致 frac_reward_zero_std≈0.67 梯度稀疏；
+#     改在 E1-Mix 正确率处于 47%–70% 区分度区间的 MATH Level 2–4（800 题）上做在线 GRPO，
+#     验证可验证规则奖励（\boxed{} + SymPy 等价）能否驱动长推理与跨分布准确率继续上升。
+#
+# 数据隔离：
+#   - prompt_file 由 scripts/build_math_grpo_splits.py 从 MATH train Level 2–4 分层抽取 800 题，
+#     与 E1-Mix 训练集、独立 MATH-dev（200 题，data/processed/math/grpo_l24_dev.jsonl）及
+#     MATH-500 test 均严格零交集（见 scripts/audit_data_integrity.py）。
+#   - 调参和选 checkpoint 一律在 MATH-dev（200 题）上完成，MATH-500 test 仅用于终评一次。
+#
+# KL 约束说明（beta=0.0 主配置 vs beta=0.04 对照）：
+#   - 主配置设 beta=0.0：规则答案奖励无 reward model hacking 风险，且免去参考模型前向，
+#     16 GB 显存下可支持 max_completion_length=768；
+#   - 若观察到策略漂移、格式退化或 GSM8K 域内掉点，可新建对照将 beta 调至 0.04。
+#     注意：TRL GRPOTrainer 在单 LoRA + beta>0 时通过 disable_adapter() 计算参考分布，
+#     会退回到 Qwen3-4B-Base 而非 E1-Mix；若要严格以 E1-Mix 为参考分布，需先在 bf16 下
+#     将 E1-Mix adapter 合并入底座权重后再挂新 LoRA。
+task: grpo
+model:
+  # 与 configs/sft_qwen3_4b_12gb_mix.yaml 保持一致；若服务器路径为 /data/models/Qwen3-4B-Base，
+  # 启动时可通过 --model-path /data/models/Qwen3-4B-Base 覆盖。
+  path: /root/models/Qwen3-4B-Base
+  # E1-Mix 完整输出目录（或指定 checkpoint-400）；可用 --base-adapter 覆盖。
+  base_adapter: experiments/sft/qwen3-4b-gsm8k-math-mix
+  load_in_4bit: true
+  compute_dtype: bfloat16
+  max_seq_len: 1536
+  force_chat_template: true
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  output_dir: experiments/grpo/qwen3-4b-math-l24-grpo
+  dataset: math
+  prompt_file: data/processed/math/grpo_l24_train.jsonl
+  num_prompts: 800
+  # 每题在线采样 G=4 条轨迹；batch 1 × accum 8 = 8 = 2 题 × 4 条/优化步，降低优势估计方差
+  num_generations: 4
+  # 16 GB 显存安全上限；24 GB 显卡可放宽到 1024
+  max_completion_length: 768
+  temperature: 0.9
+  beta: 0.0
+  scale_rewards: group
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-6
+  num_train_epochs: 1
+  # 200 步 × 2 题/步 = 400 道独立题（1600 条在线采样，0.5 epoch）；
+  # 每 50 步保存一次 checkpoint（50/100/150/200），统一在 MATH-dev 200 题上选模
+  max_steps: 200
+  warmup_ratio: 0.05
+  lr_scheduler_type: cosine
+  logging_steps: 2
+  save_strategy: steps
+  save_steps: 50
+  save_total_limit: 4
+  bf16: true
+  gradient_checkpointing: true
+  optim: paged_adamw_8bit
+  seed: 42

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from math_posttrain.data import load_examples, write_jsonl  # noqa: E402
+from math_posttrain.data import load_examples  # noqa: E402
 from math_posttrain.inference_time import sampling_cost  # noqa: E402
 from math_posttrain.prompts import (  # noqa: E402
     build_chat_messages,

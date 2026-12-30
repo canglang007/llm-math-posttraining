@@ -19,6 +19,11 @@
           "accuracy": 0.8444,
           "avg_chars": 171.4
         },
+        "e4-math-grpo": {
+          "correct": 38,
+          "accuracy": 0.8444,
+          "avg_chars": 167.3
+        },
         "e2b": {
           "correct": 34,
           "accuracy": 0.7556,
@@ -53,6 +58,11 @@
           "correct": 62,
           "accuracy": 0.6966,
           "avg_chars": 293.3
+        },
+        "e4-math-grpo": {
+          "correct": 64,
+          "accuracy": 0.7191,
+          "avg_chars": 300.2
         },
         "e2b": {
           "correct": 59,
@@ -89,6 +99,11 @@
           "accuracy": 0.6106,
           "avg_chars": 369.7
         },
+        "e4-math-grpo": {
+          "correct": 66,
+          "accuracy": 0.5841,
+          "avg_chars": 406.9
+        },
         "e2b": {
           "correct": 59,
           "accuracy": 0.5221,
@@ -124,6 +139,11 @@
           "accuracy": 0.4667,
           "avg_chars": 525.8
         },
+        "e4-math-grpo": {
+          "correct": 54,
+          "accuracy": 0.45,
+          "avg_chars": 543.2
+        },
         "e2b": {
           "correct": 52,
           "accuracy": 0.4333,
@@ -158,6 +178,11 @@
           "correct": 29,
           "accuracy": 0.218,
           "avg_chars": 775.8
+        },
+        "e4-math-grpo": {
+          "correct": 35,
+          "accuracy": 0.2632,
+          "avg_chars": 804.0
         },
         "e2b": {
           "correct": 38,
@@ -196,6 +221,11 @@
           "accuracy": 0.7479,
           "avg_chars": 330.7
         },
+        "e4-math-grpo": {
+          "correct": 82,
+          "accuracy": 0.6891,
+          "avg_chars": 338.7
+        },
         "e2b": {
           "correct": 82,
           "accuracy": 0.6891,
@@ -230,6 +260,11 @@
           "correct": 15,
           "accuracy": 0.3191,
           "avg_chars": 382.0
+        },
+        "e4-math-grpo": {
+          "correct": 22,
+          "accuracy": 0.4681,
+          "avg_chars": 484.0
         },
         "e2b": {
           "correct": 19,
@@ -266,6 +301,11 @@
           "accuracy": 0.4468,
           "avg_chars": 513.6
         },
+        "e4-math-grpo": {
+          "correct": 25,
+          "accuracy": 0.5319,
+          "avg_chars": 420.1
+        },
         "e2b": {
           "correct": 21,
           "accuracy": 0.4468,
@@ -300,6 +340,11 @@
           "correct": 32,
           "accuracy": 0.3516,
           "avg_chars": 629.5
+        },
+        "e4-math-grpo": {
+          "correct": 30,
+          "accuracy": 0.3297,
+          "avg_chars": 635.2
         },
         "e2b": {
           "correct": 31,
@@ -336,6 +381,11 @@
           "accuracy": 0.4717,
           "avg_chars": 578.4
         },
+        "e4-math-grpo": {
+          "correct": 23,
+          "accuracy": 0.434,
+          "avg_chars": 699.3
+        },
         "e2b": {
           "correct": 19,
           "accuracy": 0.3585,
@@ -371,6 +421,11 @@
           "accuracy": 0.6552,
           "avg_chars": 294.5
         },
+        "e4-math-grpo": {
+          "correct": 58,
+          "accuracy": 0.6667,
+          "avg_chars": 336.8
+        },
         "e2b": {
           "correct": 52,
           "accuracy": 0.5977,
@@ -405,6 +460,11 @@
           "correct": 15,
           "accuracy": 0.2679,
           "avg_chars": 837.0
+        },
+        "e4-math-grpo": {
+          "correct": 17,
+          "accuracy": 0.3036,
+          "avg_chars": 810.2
         },
         "e2b": {
           "correct": 18,

@@ -350,3 +350,24 @@
 - **问题**：复审 `scripts/train_dpo.py` 时发现，历史 E3a/E3b/E3c 实验直接续训单 SFT LoRA adapter，并向 `DPOTrainer` 传了 `ref_model=None`。在 TRL + PEFT 中，单 adapter 模式下 `ref_model=None` 会临时 `disable_adapter()` 计算参考分布，导致 KL 约束的参考模型实际退回到了 **Base** 而非 **SFT**。
 - **修复**：在 `src/math_posttrain/training.py` 与 `scripts/train_dpo.py` 中新增 `ref_adapter_mode`（默认 `"sft"`）：同一个 4bit 底座上挂载可训练的 `policy` adapter 与冻结的 `sft_ref` adapter，显式向 `DPOConfig` 传递 `model_adapter_name="policy"` 与 `ref_adapter_name="sft_ref"`（几乎零额外显存，12GB 卡可运行），同时保留 `"base"` 选项用于复现历史口径。
 - **验证**：新增 `tests/test_dpo_reference.py` 守卫三种模式行为；历史 E3a/b/c 评测数字保留原样并注明该口径。
+
+
+## 2026-12-29 21:30 RTX 4090（24 GB）复现 E1-Mix 与运行方案 A 的四项工程排障（Asia/Shanghai UTC+8）
+
+- **环境**：RTX 4090（23028 MiB），Ubuntu + Python 3.12，`uv` 统一安装 `torch 2.11.0+cu130`、`transformers 4.57.6`、`peft 0.22.0`、`trl 0.29.1`、`bitsandbytes 0.51.0`、`vllm 0.23.0`、`sympy 1.14.0` + `antlr4-python3-runtime 4.11.1`；空盘 `/dev/vdb`（200 GB）格式化挂载 `/data`，直接复用本机 HF 缓存中的 `Qwen3-4B-Base`。
+- **排障 ①（`gradient_checkpointing` 反向传播报错）**：在 `torch 2.11 + peft 0.22 + transformers 4.57` 下，原默认 `use_reentrant=True` 触发 `RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn`。修复：在 `src/math_posttrain/training.py` 与 `scripts/train_grpo.py` 中统一传入 `gradient_checkpointing_kwargs={"use_reentrant": False}` 并在 PEFT 包装后调用 `model.enable_input_require_grads()`。
+- **排障 ②（4-bit `bs=1` 在 4090 上利用率仅 7%）**：直接跑 `configs/sft_qwen3_4b_12gb_mix.yaml` 实测 26.6 s/step（400 步约 3 小时，显存仅占 7 GB）。扩展 `load_model_and_tokenizer` 支持 `load_in_4bit: false`（纯 bf16 LoRA），新建 `configs/sft_qwen3_4b_24gb_mix.yaml`（`bs=4, accum=4`，相同有效批大小 16 / `lr=2e-4` / `seed=42` / 400 步），单步降至 5.3 s/step（提速 5 倍，35 分 24 秒完成，`train_loss=0.4223`），MATH-500 复现口径 `0.5200 (260/500)`、GSM8K `0.8196 (1081/1319)`，与原 4-bit `E1-Mix`（`0.5080` / `0.8226`）一致。
+- **排障 ③（vLLM 0.23 容器编译依赖）**：容器缺少 `python3.12-dev`（Triton 编译 `cuda_utils.so` 缺 `Python.h`）且无系统 `nvcc`（flashinfer sampler JIT 报错）。修复：`apt-get install -y python3.12-dev` 并在评测前设置 `VLLM_USE_FLASHINFER_SAMPLER=0`（greedy 解码无需 top-k/p sampler），vLLM bf16 评测即正常运行（MATH-500 约 16 秒生成）。
+- **排障 ④（GRPO 并行生成批大小优化）**：24 GB 4090 实测 `G=8, max_completion_length=1024, bf16 LoRA` 在 `bs=2, accum=4`（单次生成 8 条）下 85.5 s/题、显存仅 11.9 GB；调至 `bs=4, accum=4`（单次并行生成 2 题 × 8 = 16 条）后降至 65.0 s/题（提速 1.32 倍）、峰值显存 19.6 / 23.0 GB，稳定跑完 120 步无 OOM。
+
+## 2026-12-30 02:20 方案 A（`E1-Mix → MATH Level 2–4` 在线 GRPO）实验结论（Asia/Shanghai UTC+8）
+
+- **数据隔离**：`scripts/build_math_grpo_splits.py` 仅从 `MATH train` Level 2–4 按 7 学科 × 3 难度分层切出 800 题训练集与 200 题独立 `MATH-dev`，默认排除 `E1-Mix` 已见的 3500 道 MATH 题及历史 `math-dev.raw.jsonl`；`scripts/audit_data_integrity.py` 第 6 节审计全部零交集（PASS）。
+- **训练曲线**（`configs/grpo_qwen3_4b_math_l24_24gb.yaml`，120 步 = 240 题 / 1920 条在线采样，`G=8`，`max_completion_length=1024`，`lr=5e-6`，`beta=0.0`，4 小时 30 分）：
+  - `frac_reward_zero_std` 均值 **`0.2542`**（steps 1–30: 0.2667 → 31–60: 0.2500 → 61–90: 0.1667 → 91–120: 0.3333），较 GSM8K E4 的 `0.67` 明显下降，验证「换到难分布可修复 GRPO 组内方差坍缩」假设成立；
+  - 奖励均值 `0.4625`（0.4250 → 0.4813 → 0.4938 → 0.4500），生成均长 `209.9` tokens，截断率 `0.0167`（`<|endoftext|>` 停止正常，未见策略崩溃或乱码）。
+- **独立 `MATH-dev`（200 题）选模**：`E1-Mix` 起点 `0.6350 (127/200)`、`ckpt-30` **`0.6500 (130/200)`**（+1.50pt，抽取失败 17→14）、`ckpt-60` `0.6250`、`ckpt-90` `0.6350`、`ckpt-120` `0.6300`。严格按 dev 选定 `checkpoint-30`。
+- **双分布一次性终评（vLLM bf16 + greedy）**：
+  - MATH-500：**`0.5140 (257/500)`**，抽取失败 41，均长 `504.7` 字符——相对单分布 `E1 SFT`（0.4640）显著高 `+5.00pt`（p=0.0301），相对原 `E1-Mix`（0.5080）`+0.60pt`（p=0.820）、相对同机 bf16 起点（0.5200）`−0.60pt`（p=0.743），均未达统计显著；Level 5 局部由 0.2180（bf16 起点 0.2331）升至 0.2632。
+  - GSM8K test（1319 题）：**`0.8180 (1079/1319)`**，抽取失败 1，均长 `290.5` 字符——相对同机 bf16 起点（0.8196）`−0.15pt`（24 对 / 26 错，p=0.888），**`beta=0.0` 下无域内遗忘**，无需追加 `beta=0.04` KL 对照。
+- **根因判断**：换到 MATH Level 2–4 成功把有效梯度组占比从 33% 提高到 75%，但输出均长仅从 484–499 字符微增至 505 字符（距 Base 的 1212 字符仍有巨大缺口）。这表明一旦 SFT 把模型的输出长度先验压短，百步级 LoRA GRPO（纯结果 0/1 奖励）虽无负面漂移，也难以自发拉长思维链去恢复 Base 的 Level 5 深度推理；要突破该上限需要 Long-CoT SFT 冷启动或更大预算的 RL 探索。

@@ -58,6 +58,110 @@ EVAL_FILES_500: dict[str, str] = {
     "dpo_300q(500)": "experiments/eval/dpo-300q-dev500.jsonl",
 }
 
+# MATH 跨分布与 GRPO 数据纪律登记
+MATH_FILES: dict[str, str] = {
+    "math_raw_train": "data/raw/math/train.jsonl",
+    "math_raw_test": "data/raw/math/test.jsonl",
+    "math500_test": "data/processed/math/test_stratified_500.jsonl",
+    "e1_mix_train": "data/processed/sft/gsm8k-math-mix-train.jsonl",
+    "math_sft_dev": "data/processed/sft/math-dev.raw.jsonl",
+    "math_grpo_l24_train": "data/processed/math/grpo_l24_train.jsonl",
+    "math_grpo_l24_dev": "data/processed/math/grpo_l24_dev.jsonl",
+}
+
+MATH_GRPO_ALLOWED_LEVELS = {"Level 2", "Level 3", "Level 4"}
+
+
+def load_rows(rel_path: str, root: Path = REPO_ROOT) -> list[dict] | None:
+    path = root / rel_path
+    if not path.exists():
+        return None
+    out: list[dict] = []
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if line:
+                out.append(json.loads(line))
+    return out
+
+
+def audit_math_integrity(root: Path = REPO_ROOT) -> dict | None:
+    """校验 MATH train/dev/test、E1-Mix、GRPO L2–4 与 MATH-500 之间的严格零交集。"""
+    loaded: dict[str, list[dict]] = {}
+    for name, rel in MATH_FILES.items():
+        rows = load_rows(rel, root=root)
+        if rows is not None:
+            loaded[name] = rows
+    if not loaded:
+        return None
+
+    files_report: dict[str, dict] = {}
+    id_sets: dict[str, set[str]] = {}
+    ok_unique = True
+    for name, rows in loaded.items():
+        if name == "e1_mix_train":
+            rows = [r for r in rows if r.get("source") == "math"]
+        ids = [str(r["id"]) for r in rows]
+        unique_ids = set(ids)
+        id_sets[name] = unique_ids
+        dup = len(ids) - len(unique_ids)
+        ok_unique &= dup == 0
+        files_report[name] = {
+            "path": MATH_FILES[name],
+            "rows": len(ids),
+            "unique_ids": len(unique_ids),
+            "duplicates": dup,
+        }
+
+    checks: dict[str, object] = {}
+    ok = ok_unique
+
+    raw_train = id_sets.get("math_raw_train")
+    raw_test = id_sets.get("math_raw_test")
+    math500 = id_sets.get("math500_test")
+    e1_mix = id_sets.get("e1_mix_train")
+    grpo_train = id_sets.get("math_grpo_l24_train")
+    grpo_dev = id_sets.get("math_grpo_l24_dev")
+
+    def check_overlap(label: str, a: set[str] | None, b: set[str] | None) -> None:
+        nonlocal ok
+        if a is None or b is None:
+            return
+        overlap = len(a & b)
+        checks[label] = overlap
+        ok &= overlap == 0
+
+    def check_subset(label: str, sub: set[str] | None, sup: set[str] | None) -> None:
+        nonlocal ok
+        if sub is None or sup is None:
+            return
+        outside = len(sub - sup)
+        checks[label] = outside
+        ok &= outside == 0
+
+    check_subset("math500_outside_raw_test", math500, raw_test)
+    check_subset("grpo_train_outside_raw_train", grpo_train, raw_train)
+    check_subset("grpo_dev_outside_raw_train", grpo_dev, raw_train)
+    check_subset("e1_mix_math_outside_raw_train", e1_mix, raw_train)
+
+    check_overlap("grpo_train_cap_grpo_dev", grpo_train, grpo_dev)
+    check_overlap("grpo_train_cap_e1_mix", grpo_train, e1_mix)
+    check_overlap("grpo_dev_cap_e1_mix", grpo_dev, e1_mix)
+    check_overlap("grpo_train_cap_math500", grpo_train, math500)
+    check_overlap("grpo_dev_cap_math500", grpo_dev, math500)
+    check_overlap("e1_mix_cap_math500", e1_mix, math500)
+    check_overlap("grpo_train_cap_raw_test", grpo_train, raw_test)
+    check_overlap("grpo_dev_cap_raw_test", grpo_dev, raw_test)
+    check_overlap("raw_train_cap_raw_test", raw_train, raw_test)
+
+    for key in ("math_grpo_l24_train", "math_grpo_l24_dev"):
+        if key in loaded:
+            bad_levels = sum(1 for r in loaded[key] if r.get("level") not in MATH_GRPO_ALLOWED_LEVELS)
+            checks[f"{key}_outside_l24"] = bad_levels
+            ok &= bad_levels == 0
+
+    return {"files": files_report, "checks": checks, "passed": ok}
+
 
 def load_ids(rel_path: str) -> list[str] | None:
     path = REPO_ROOT / rel_path
@@ -183,8 +287,20 @@ def main() -> int:
             "covers_dev200": covers_200,
         }
 
+    math_report = audit_math_integrity()
+    ok_math = True
+    if math_report is not None:
+        ok_math = bool(math_report["passed"])
+        report["math"] = math_report
+        print("\n=== 6. MATH 跨分布与 GRPO L2–4 防泄漏校验 ===")
+        for name, info in math_report["files"].items():
+            dup_note = f"  重复 {info['duplicates']}" if info["duplicates"] else ""
+            print(f"  {name:<20} {info['rows']:>6} 行 / {info['unique_ids']:>6} 唯一 id{dup_note}")
+        for label, val in math_report["checks"].items():
+            print(f"  {label:<32} = {val}  (应为 0)")
+
     passed = (ok_leak and ok_prov and all_same and subset_dev and intersect_train == 0
-              and ok_500 and not missing)
+              and ok_500 and ok_math and not missing)
     report["passed"] = passed
     print(f"\n=== 结论：{'PASS' if passed else 'FAIL'}"
           + (f"（缺失：{missing}）" if missing else "") + " ===")

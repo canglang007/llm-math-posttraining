@@ -22,6 +22,8 @@ from math_posttrain.answers import extract_final_answer, is_correct  # noqa: E40
 MODELS = [
     ("base", "Base"),
     ("sft", "SFT"),
+    ("e1-mix", "E1-Mix 混合 SFT"),
+    ("e4-math-grpo", "E4-MATH GRPO"),
     ("e2b-rft300q", "E2b 验证"),
     ("a2-nofilter", "A2 不验证"),
     ("e3b-dpo-from-sft", "DPO 26 对"),
@@ -29,6 +31,7 @@ MODELS = [
 TEST_STATS = [
     ("E0 Base", 0.7604, 1003, 175, "—"),
     ("E1 SFT", 0.8112, 1070, 3, "基准"),
+    ("E1-Mix 混合 SFT", 0.8226, 1085, 3, "+1.14pt"),
     ("E2a RFT-114q", 0.8089, 1067, 1, "−0.23pt"),
     ("E2b RFT-286q（验证）", 0.8120, 1071, 0, "+0.08pt"),
     ("E2c RFT-from-Base", 0.8074, 1065, 53, "−0.38pt"),
@@ -38,6 +41,7 @@ TEST_STATS = [
     ("E3c DPO（79 对）", 0.8188, 1080, 3, "+0.76pt"),
     ("E4 GRPO", 0.8089, 1067, 2, "−0.23pt"),
     ("E4b GRPO（难题 26）", 0.8112, 1070, 1, "0.00pt"),
+    ("E4-MATH GRPO（L2–4）", 0.8180, 1079, 1, "+0.68pt"),
 ]
 
 
@@ -120,6 +124,18 @@ def main() -> None:
         pick(runs, "sft", "e3b-dpo-from-sft", args.per_direction)[: args.per_direction],
         "dpo",
     )
+    add_group(
+        "E1-Mix（1:1 混合 SFT）对、SFT 错",
+        "同 400 步混入 MATH 后，GSM8K test 达到 0.8226（+1.14pt vs SFT，p=0.238）。",
+        pick(runs, "sft", "e1-mix", args.per_direction)[args.per_direction :],
+        "mix",
+    )
+    add_group(
+        "SFT 对、E1-Mix 错",
+        "混合分布 SFT 在 GSM8K 上同样存在反向翻转。",
+        pick(runs, "sft", "e1-mix", args.per_direction)[: args.per_direction],
+        "mix",
+    )
 
     payload = {
         "stats": [
@@ -200,7 +216,7 @@ let active = null;
 function pct(x){return (x*100).toFixed(2)+'%';}
 
 function renderStats(){
-  let h = '<div class="gtitle">test 1319 题 · 11 档（权威口径）</div>';
+  let h = `<div class="gtitle">test 1319 题 · ${DATA.stats.length} 档（权威口径）</div>`;
   h += '<table><tr><th>模型</th><th class="num">准确率</th><th class="num">抽取失败</th><th>vs SFT</th></tr>';
   for(const s of DATA.stats){
     const hl = (s.name.includes('SFT')||s.name.includes('A2')) ? ' class="hl"' : '';
@@ -232,10 +248,11 @@ function renderSide(){
 }
 
 function renderQuestion(g, it){
-  const order = ['sft','e2b-rft300q','a2-nofilter','e3b-dpo-from-sft','base'];
-  let h = `<div class="qcard"><div><span class="tag">${g.tag === 'verify' ? 'A2 消融' : 'DPO 对比'}</span><span class="qid">${it.id}</span></div>`;
+  const order = ['sft','e1-mix','e4-math-grpo','e2b-rft300q','a2-nofilter','e3b-dpo-from-sft','base'];
+  const tagLabels = {verify: 'A2 消融', dpo: 'DPO 对比', mix: 'E1-Mix 对照'};
+  let h = `<div class="qcard"><div><span class="tag">${tagLabels[g.tag] || g.tag}</span><span class="qid">${it.id}</span></div>`;
   h += `<div class="qtext">${it.question.replace(/\\n/g,'<br>')}</div>`;
-  h += `<div class="hint">参考答案：<b>${it.reference}</b> · 下面五列是各模型自己的完整输出（截断显示，可滚动）</div>`;
+  h += `<div class="hint">参考答案：<b>${it.reference}</b> · 下面 ${order.length} 列是各模型自己的完整输出（截断显示，可滚动）</div>`;
   for(const key of order){
     const a = it.answers[key];
     h += `<div class="ans"><div class="anshead">${a.label}

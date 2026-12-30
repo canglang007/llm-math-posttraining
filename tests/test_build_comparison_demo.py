@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from build_comparison_demo import pick  # noqa: E402
+from build_comparison_demo import MODELS, TEST_STATS, pick  # noqa: E402
 
 
 def row(prediction: str, reference: str = "18") -> dict:
@@ -41,3 +41,21 @@ def test_pick_respects_limit_per_direction() -> None:
 def test_pick_handles_missing_overlap() -> None:
     runs = {"a": {"q1": row("#### 18")}, "b": {"q2": row("#### 18")}}
     assert pick(runs, "a", "b", limit=3) == []
+
+
+def test_demo_includes_all_thirteen_models_e1_mix_and_e4_math() -> None:
+    assert len(TEST_STATS) == 13
+    keys = [key for key, _ in MODELS]
+    assert "e1-mix" in keys
+    assert "e4-math-grpo" in keys
+    assert len(MODELS) == 7
+    mix_rows = [item for item in TEST_STATS if item[0].startswith("E1-Mix")]
+    assert len(mix_rows) == 1
+    assert mix_rows[0][1] == 0.8226
+    assert mix_rows[0][2] == 1085
+    assert mix_rows[0][3] == 3
+    grpo_rows = [item for item in TEST_STATS if item[0].startswith("E4-MATH")]
+    assert len(grpo_rows) == 1
+    assert grpo_rows[0][1] == 0.8180
+    assert grpo_rows[0][2] == 1079
+    assert grpo_rows[0][3] == 1

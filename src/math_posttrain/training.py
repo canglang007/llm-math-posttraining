@@ -54,11 +54,16 @@ def load_model_and_tokenizer(
     model_config = config["model"]
     lora_config = config["lora"]
     dtype = _torch_dtype(model_config["compute_dtype"])
-    quantization = BitsAndBytesConfig(
-        load_in_4bit=bool(model_config["load_in_4bit"]),
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=dtype,
-        bnb_4bit_use_double_quant=True,
+    load_in_4bit = bool(model_config.get("load_in_4bit", True))
+    quantization = (
+        BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=dtype,
+            bnb_4bit_use_double_quant=True,
+        )
+        if load_in_4bit
+        else None
     )
     tokenizer = AutoTokenizer.from_pretrained(model_config["path"])
     if tokenizer.pad_token is None:
@@ -74,9 +79,15 @@ def load_model_and_tokenizer(
         torch_dtype=dtype,
         device_map="auto",
     )
-    model = prepare_model_for_kbit_training(
-        model, use_gradient_checkpointing=bool(config["training"].get("gradient_checkpointing", True))
-    )
+    use_gc = bool(config["training"].get("gradient_checkpointing", True))
+    if load_in_4bit:
+        model = prepare_model_for_kbit_training(
+            model,
+            use_gradient_checkpointing=use_gc,
+            gradient_checkpointing_kwargs={"use_reentrant": False} if use_gc else None,
+        )
+    elif use_gc:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     # RFT / DPO 的起点是 SFT adapter（而不是 Base），否则等于把 SFT 白做一遍。
     # 配置里写 model.base_adapter，或命令行显式传 adapter_path。
     resume_adapter = adapter_path or model_config.get("base_adapter")
@@ -101,6 +112,8 @@ def load_model_and_tokenizer(
                 task_type="CAUSAL_LM",
             ),
         )
+    if use_gc and hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
     model.config.use_cache = False
     return model, tokenizer
 
@@ -228,6 +241,9 @@ def build_trainer(config: dict[str, Any], model: Any, tokenizer: Any, train_rows
         bf16=bool(training.get("bf16", True)),
         fp16=False,
         gradient_checkpointing=bool(training.get("gradient_checkpointing", True)),
+        gradient_checkpointing_kwargs=(
+            {"use_reentrant": False} if bool(training.get("gradient_checkpointing", True)) else None
+        ),
         optim=training.get("optim", "paged_adamw_8bit"),
         report_to="none",
         remove_unused_columns=False,

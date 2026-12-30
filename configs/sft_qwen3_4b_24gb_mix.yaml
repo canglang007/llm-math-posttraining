@@ -1,0 +1,43 @@
+# E1-Mix（24 GB 显卡版）：GSM8K + MATH 混合分布 SFT（1:1 配比，7000 条）
+#
+# 与 configs/sft_qwen3_4b_12gb_mix.yaml 保持完全相同的有效批大小（16）、LoRA 结构、
+# 学习率（2e-4）、400 步预算与 seed=42；针对 RTX 4090（24 GB）改用 bf16 LoRA +
+# per_device_train_batch_size=4 / accum=4，避免 4-bit NF4 逐微批反量化开销。
+model:
+  path: /root/models/Qwen3-4B-Base
+  load_in_4bit: false
+  compute_dtype: bfloat16
+  max_seq_len: 1536
+  force_chat_template: true
+
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+training:
+  output_dir: experiments/sft/qwen3-4b-gsm8k-math-mix
+  train_file: data/processed/sft/gsm8k-math-mix-train.jsonl
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 2.0e-4
+  num_train_epochs: 2
+  warmup_ratio: 0.03
+  lr_scheduler_type: cosine
+  logging_steps: 10
+  save_strategy: steps
+  save_steps: 200
+  save_total_limit: 2
+  bf16: true
+  gradient_checkpointing: true
+  optim: adamw_torch_fused
+  seed: 42
+  max_steps: 400

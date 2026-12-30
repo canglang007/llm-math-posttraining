@@ -11,3 +11,4 @@ E3b,e3b,"DPO (起点 SFT, 26 对)",OK,1319,1082,0.8203,2,276.9,26 对偏好数�
 E3c,e3c,"DPO (起点 SFT, 79 对)",OK,1319,1080,0.8188,3,275.6,79 对偏好数据,experiments/eval/vllm-test/e3c-dpo-79pairs.jsonl
 E4,e4,GRPO (全量 120 题),OK,1319,1067,0.8089,2,270.7,在线采样 + 规则奖励（120 题）,experiments/eval/vllm-test/e4-grpo.jsonl
 E4b,e4b,GRPO (仅 26 道难题),OK,1319,1070,0.8112,1,273.7,难度筛选 26 题 + 在线采样,experiments/eval/vllm-test/e4b-grpo-hard26.jsonl
+E4-MATH,e4_math,"GRPO (起点 E1-Mix, MATH L2–4)",OK,1319,1079,0.818,1,290.5,MATH L2–4 在线采样 G=8（ckpt-30，MATH-dev 选模）,experiments/eval/vllm-test/e4-math-grpo.jsonl
